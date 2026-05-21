@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Ôn Tập Trắc Nghiệm Lịch Sử Đảng - Full 190 Câu Bản Chuẩn</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Lớp CSS dự phòng ép hiển thị nút đáp án to rõ ràng */
+        .option-btn {
+            width: 100% !important;
+            text-align: left !important;
+            padding: 1rem !important;
+            border-width: 2px !important;
+            border-radius: 0.75rem !important;
+            font-weight: 500 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 1rem !important;
+            cursor: pointer !important;
+            transition-property: all !important;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+            transition-duration: 150ms !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+    <header class="bg-red-700 text-white shadow-md py-4 px-6 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+                🇻🇳 NGÂN HÀNG TRẮC NGHIỆM LỊCH SỬ ĐẢNG (BẢN FIX ĐÁP ÁN)
+            </h1>
+            <div id="header-timer" class="hidden bg-red-950/50 px-4 py-1.5 rounded-full font-mono font-bold text-yellow-300 border border-red-500">
+                ⏱️ Thời gian còn lại: <span id="global-timer">45:00</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <div id="screen-welcome" class="max-w-xl mx-auto bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-slate-200 mt-6 space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-flex p-3 bg-red-50 rounded-full text-red-600 font-bold mb-2">📜 Dữ liệu: 190 Câu Hỏi</div>
+                <h2 class="text-2xl font-black text-slate-800">Bắt Đầu Luyện Tập</h2>
+                <p class="text-slate-500 text-sm">Hệ thống sẽ tự động trích ngẫu nhiên 30 câu hỏi từ kho 190 câu hỏi của tài liệu ôn tập.</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Họ và Tên Học Sinh</label>
+                    <input type="text" id="student-name" placeholder="Nhập tên của bạn..." 
+                           class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-red-500 focus:ring-4 focus:ring-red-100 outline-none transition-all font-medium text-slate-700">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Chế Độ Tạo Đề</label>
+                    <select id="quiz-mode" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-red-500 outline-none transition-all font-medium text-slate-700 bg-white">
+                        <option value="random">🎲 Đề ngẫu nhiên tự động (Bốc xáo trộn 30 câu từ 190 câu)</option>
+                        <option value="set1">Đề cố định số 1 (Câu 1 - Câu 30)</option>
+                        <option value="set2">Đề cố định số 2 (Câu 31 - Câu 60)</option>
+                        <option value="set3">Đề cố định số 3 (Câu 61 - Câu 90)</option>
+                        <option value="set4">Đề cố định số 4 (Câu 91 - Câu 120)</option>
+                        <option value="set5">Đề cố định số 5 (Câu 121 - Câu 150)</option>
+                        <option value="set6">Đề cố định số 6 (Câu 151 - Câu 190)</option>
+                    </select>
+                </div>
+
+                <button onclick="initiateQuiz()" class="w-full py-4 bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white font-bold rounded-xl shadow-lg shadow-red-100 transition-all cursor-pointer text-center">
+                    Vào Phòng Thi 🚀
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-quiz" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+            <div class="lg:col-span-3 bg-white rounded-2xl shadow-md border border-slate-200 p-5 sm:p-7 space-y-6">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+                    <span class="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg" id="quiz-progress-badge">Câu hỏi 1/30</span>
+                    <span class="text-sm font-medium text-slate-500">Thí sinh: <strong class="text-slate-700" id="user-display-name">---</strong></span>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-800 leading-snug" id="question-title">Đang tải câu hỏi...</h3>
+                    
+                    <div class="flex flex-col gap-3" id="options-box">
+                        </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                    <button onclick="navigateQuestion(-1)" id="btn-prev" class="px-5 py-2.5 border-2 border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold rounded-xl transition-all cursor-pointer disabled:opacity-40">
+                        ← Câu Trước
+                    </button>
+                    <button onclick="navigateQuestion(1)" id="btn-next" class="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl transition-all cursor-pointer shadow-sm">
+                        Câu Tiếp Theo →
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 space-y-4 lg:sticky lg:top-24">
+                <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400">Danh Sách Câu Hỏi</h4>
+                <div class="grid grid-cols-5 gap-2" id="question-grid">
+                    </div>
+                <hr class="border-slate-100 my-2">
+                <button onclick="submitExamPrompt()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-50 transition-all cursor-pointer text-center">
+                    Nộp Bài Chấm Điểm ✔️
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-result" class="hidden max-w-4xl mx-auto space-y-6">
+            <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 border border-slate-200 text-center space-y-4">
+                <h2 class="text-3xl font-black text-emerald-600">Hoàn Thành Bài Kiểm Tra!</h2>
+                <p class="text-slate-500 font-medium">Kết quả đánh giá năng lực môn Lịch Sử Đảng của thí sinh: <span id="res-student-name" class="font-bold text-slate-800"></span></p>
+                
+                <div class="flex justify-center gap-6 py-4">
+                    <div class="bg-slate-50 border border-slate-100 px-6 py-4 rounded-xl">
+                        <span class="block text-xs font-bold text-slate-400 uppercase">Số câu đúng</span>
+                        <span class="text-3xl font-black text-emerald-600" id="res-correct-count">0/30</span>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-100 px-6 py-4 rounded-xl">
+                        <span class="block text-xs font-bold text-slate-400 uppercase">Điểm Hệ 10</span>
+                        <span class="text-3xl font-black text-indigo-600" id="res-score-ten">0.00</span>
+                    </div>
+                </div>
+                <button onclick="reloadApp()" class="px-6 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl transition-all shadow-md cursor-pointer">
+                    Làm Đề Khác 🔄
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 sm:p-7 space-y-4">
+                <h3 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-3">Chi Tiết Bài Làm & Đáp Án Đối Chiếu</h3>
+                <div class="flex flex-col gap-4" id="review-list-box">
+                    </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const rawQuestionBank = [
+            { id: 1, q: "Cuối thế kỷ XIX, đầu thế kỷ XX, nhiệm vụ hàng đầu cần phải được giải quyết cấp thiết của cách mạng Việt Nam là gì?", o: ["Giải phóng dân tộc.", "Đấu tranh giai cấp.", "Canh tân đất nước.", "Cả ba phương án kia đều đúng."], c: 0 },
+            { id: 2, q: "Thực dân Pháp đã thực hiện chính sách cai trị về chính trị ở Việt Nam như thế nào?", o: ["Áp dụng chính sách “chia để trị\".", "Đàn áp phong trào đấu tranh của nhân dân ta.", "Áp dụng chính sách “dùng người Việt trị người Việt”.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 3, q: "Phong trào yêu nước chống Pháp nào sau đây theo hệ tư tưởng phong kiến?", o: ["Phong trào Đông Du.", "Phong trào Cần Vương.", "Phong trào Duy Tân.", "Khởi nghĩa Yên Bái."], c: 1 },
+            { id: 4, q: "Hoàn cảnh quốc tế cuối thế kỷ XIX, đầu thế kỷ XX có những điểm nổi bật nào?", o: ["Các nước tư bản: bên trong tăng cường bóc lột nhân dân lao động, bên ngoài xâm lược và áp bức nhân dân các dân tộc thuộc địa.", "Mâu thuẫn giữa các dân tộc thuộc địa với chủ nghĩa thực dân ngày càng gay gắt.", "Phong trào đấu tranh chống xâm lược diễn ra mạnh mẽ ở các nước thuộc địa.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 5, q: "Tính chất của xã hội Việt Nam khi trở thành thuộc địa của Pháp là gì?", o: ["Tư bản chủ nghĩa.", "Phong kiến", "Thuộc địa nửa phong kiến.", "Xã hội chủ nghĩa."], c: 2 },
+            { id: 6, q: "Mâu thuẫn cơ bản của xã hội Việt Nam khi trở thành thuộc địa của Pháp là gì?", o: ["Mâu thuẫn giữa dân tộc ta với thực dân Pháp xâm lược và tay sai; mâu thuẫn giữa nông dân với địa chủ phong kiến.", "Mâu thuẫn giữa công nhân với tư bản, mâu thuẫn giữa nông dân với địa chủ phong kiến.", "Mâu thuẫn giữa nông dân với địa chủ phong kiến, mâu thuẫn giữa tư sản với vô sản.", "Mâu thuẫn giữa nông dân, công nhân với địa chủ phong kiến."], c: 0 },
+            { id: 7, q: "Sự kiện nào đánh dấu bước ngoặt trong cuộc đời hoạt động cách mạng của Nguyễn Ái Quốc - từ người yêu nước trở thành người cộng sản?", o: ["Nguyễn Ái Quốc bỏ phiếu tán thành việc gia nhập Quốc tế III và tham gia thành lập Đảng Cộng sản Pháp.", "Nguyễn Ái Quốc đọc bản Sơ thảo lần thứ nhất những luận cương về vấn đề dân tộc và vấn đề thuộc địa của Lênin.", "Nguyễn Ái Quốc gửi Bản yêu sách của nhân dân An Nam tới Hội nghị Versailles.", "Nguyễn Ái Quốc viết tác phẩm 'Bản án chế độ thực dân Pháp'."], c: 0 },
+            { id: 8, q: "Tác phẩm nào của Nguyễn Ái Quốc đã đề cập đến những vấn đề cơ bản của một cương lĩnh chính trị, chuẩn bị về tư tưởng chính trị cho việc thành lập Đảng?", o: ["Bản án chế độ thực dân Pháp.", "Đường Kách mệnh.", "Đông Dương.", "Thư gởi Quốc tế nông dân."], c: 1 },
+            { id: 9, q: "Sự kiện nào được Nguyễn Ái Quốc đánh giá “nó chứng tỏ rằng giai cấp vô sản ta đã trưởng thành và đủ sức lãnh đạo cách mạng”?", o: ["Thành lập Đảng Cộng sản Việt Nam (1930).", "Chi bộ cộng sản đầu tiên của Việt Nam ra đời (1929).", "Thành lập tổ chức Công hội đỏ Bắc Kỳ (1929).", "Sự ra đời của ba tổ chức cộng sản (1929)."], c: 3 },
+            { id: 10, q: "Hãy cho biết đặc điểm ra đời của giai cấp công nhân Việt Nam?", o: ["Ra đời trước giai cấp tư sản dân tộc Việt Nam, sớm tiếp thụ ánh sáng cách mạng của chủ nghĩa Mác – Lênin.", "Phần lớn xuất thân từ nông dân.", "Chịu sự áp bức và bóc lột của đế quốc, phong kiến và tư sản.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 11, q: "Cơ quan tuyên truyền của Hội Việt Nam Cách mạng Thanh niên là tờ báo nào?", o: ["Báo Người cùng khổ.", "Báo Lao động.", "Báo Công nhân.", "Báo Thanh niên."], c: 3 },
+            { id: 12, q: "Phong trào đình công, bãi công của công nhân Việt Nam trong những năm 1926 - 1929 thuộc khuynh hướng nào?", o: ["Khuynh hướng phong kiến.", "Khuynh hướng dân chủ tư sản.", "Khuynh hướng vô sản.", "Khuynh hướng vô sản và khuynh hướng dân chủ tư sản."], c: 2 },
+            { id: 13, q: "Đâu là tổ chức cộng sản đầu tiên ra đời ở Việt Nam?", o: ["Đảng Cộng sản Việt Nam.", "Đông Dương Cộng sản Đảng.", "An Nam Cộng sản Đảng.", "Đông Dương Cộng sản Liên đoàn."], c: 1 },
+            { id: 14, q: "Phong trào yêu nước do vua Hàm Nghi và Tôn Thất Thuyết khởi xướng (1885-1896) là:", o: ["Phong trào Cần Vương.", "Khởi nghĩa Yên Thế.", "Phong trào Duy Tân.", "Phong trào Đông Du."], c: 0 },
+            { id: 15, q: "Mục tiêu chiến lược của cách mạng Việt Nam được nêu trong Cương lĩnh chính trị đầu tiên của Đảng (1930) là gì?", o: ["Làm cách mạng tư sản dân quyền và thổ địa cách mạng để đi tới xã hội cộng sản.", "Làm cách mạng giải phóng dân tộc sau đó đi lên chủ nghĩa xã hội.", "Hoàn thành cách mạng dân tộc dân chủ nhân dân để đi lên chủ nghĩa xã hội.", "Cả ba phương án kia đều sai."], c: 0 },
+            { id: 16, q: "Sự ra đời của Đảng Cộng sản Việt Nam là sự kết hợp của các yếu tố nào?", o: ["Chủ nghĩa Mác - Lênin kết hợp với phong trào công nhân và phong trào yêu nước Việt Nam.", "Chủ nghĩa Mác - Lênin, tư tưởng Hồ Chí Minh với phong trào công nhân Việt Nam.", "Chủ nghĩa Mác - Lênin, tư tưởng Hồ Chí Minh với phong trào yêu nước và phong trào công nhân Việt Nam.", "Tư tưởng Hồ Chí Minh với phong trào công nhân và phong trào nông dân Việt Nam."], c: 0 },
+            { id: 17, q: "Sự kiện nào đánh dấu giai cấp công nhân Việt Nam đã bước đầu đi vào đấu tranh tự giác?", o: ["Cuộc bãi công của công nhân thợ nhuộm Sài Gòn - Chợ Lớn (1922).", "Cuộc tổng bãi công của công nhân Bắc Kỳ (1922).", "Cuộc bãi công của thợ máy xưởng Ba Son cảng Sài Gòn (1925).", "Cuộc bãi công của công nhân nhà máy sợi Nam Định (1925)."], c: 2 },
+            { id: 18, q: "Chi bộ cộng sản đầu tiên ở nước ta được thành lập ở đâu? Ai làm bí thư chi bộ?", o: ["Hà Nội - Bí thư Trịnh Đình Cửu.", "Sài Gòn - Bí thư Ngô Gia Tự.", "Sài Gòn - Bí thư Trịnh Đình Cửu.", "Hà Nội - Bí thư Trần Văn Cung."], c: 3 },
+            { id: 19, q: "Cương lĩnh chính trị đầu tiên của Đảng do ai soạn thảo?", o: ["Nguyễn Ái Quốc.", "Trần Phú.", "Lê Hồng Phong.", "Hà Huy Tập."], c: 0 },
+            { id: 20, q: "Cương lĩnh chính trị đầu tiên của Đảng đã xác định giai cấp nào là lực lượng lãnh đạo cách mạng?", o: ["Giai cấp tư sản.", "Giai cấp vô sản.", "Giai cấp nông dân.", "Giai cấp địa chủ."], c: 1 },
+            { id: 21, q: "Trong giai đoạn Đảng lãnh đạo giành chính quyền, Ban Chỉ huy ở ngoài của Đảng được thành lập vào năm nào?", o: ["1932.", "1933.", "1934.", "1935."], c: 2 },
+            { id: 22, q: "Trong lịch sử Đảng Cộng sản Đông Dương, giai đoạn 1932 – 1935 là giai đoạn:", o: ["Giai đoạn phục hồi hệ thống tổ chức của Đảng.", "Giai đoạn đẩy mạnh phong trào đấu tranh.", "Giai đoạn chuẩn bị nền tảng để giành chính quyền.", "Giai đoạn tích cực mở rộng quan hệ ngoại giao."], c: 0 },
+            { id: 23, q: "Việt Nam độc lập đồng minh (Việt Minh) là tổ chức:", o: ["Đảng chính trị lãnh đạo cách mạng.", "Mặt trận dân tộc thống nhất.", "Tổ chức chính trị làm nghĩa vụ quốc tế.", "Tổ chức chính trị cách mạng của thanh niên."], c: 1 },
+            { id: 24, q: "Qua Ninh và Vân Đình là các tác giả cuốn “Vấn đề dân cày” (1938) là bút danh của ai?", o: ["Võ Nguyên Giáp và Nguyễn Văn Cừ.", "Trường Chinh và Hà Huy Tập.", "Trường Chinh và Võ Nguyên Giáp.", "Võ Nguyên Giáp và Nguyễn Thị Minh Khai."], c: 2 },
+            { id: 25, q: "Chủ chủ trương thành lập Ủy ban giải phóng dân tộc Việt Nam được thông qua tại:", o: ["Đại hội quốc dân (16/8/1945)", "Hội nghị toàn quốc của Đảng (14-15/8/1945)", "Hội nghị quân sự cách mạng Bắc Kỳ (15/5/1945)", "Hội nghị Ban Thường vụ Trung ương Đảng (9/3/1945)"], c: 0 },
+            { id: 26, q: "Lời kêu gọi: “Giờ quyết định cho vận mệnh dân tộc ta đã đến. Toàn quốc đồng bào hãy đứng dậy đem sức ta mà tự giải phóng cho ta là của ai?", o: ["Hồ Chí Minh.", "Trường Chinh", "Võ Nguyên Giáp.", "Phạm Văn Đồng."], c: 0 },
+            { id: 27, q: "“Phải thành thực hợp tác với nước Đại Nhật Bản trong sự kiến thiết nền Đại Đông Á” là tuyên bố của:", o: ["Chính phủ Bảo Đại - Trần Trọng Kim.", "Chính phủ Việt Nam Dân chủ Cộng hòa.", "Chính phủ Quốc gia Việt Nam.", "Chính phủ Việt Nam Cộng hòa."], c: 0 },
+            { id: 28, q: "Chủ trương nào KHÔNG CÓ trong Chỉ thị “Nhật – Pháp bắn nhau và hành động của chúng ta (12/3/1945) của Đảng ta?", o: ["Thông qua 10 chính sách lớn của Việt Minh.", "Thay khẩu hiệu “đánh đuổi phát xít Nhật - Pháp bằng khẩu hiệu “đánh đuổi phát xít Nhật”.", "Nêu khẩu hiệu “thành lập chính quyền cách mạng của nhân dân”.", "Phát động một cao trào kháng Nhật cứu nước."], c: 0 },
+            { id: 29, q: "Cao trào kháng Nhật cứu nước có đặc điểm:", o: ["Góp phần cùng phe Đồng minh tiêu diệt chủ nghĩa phát xít", "Có chiến tranh du kích cục bộ và khởi nghĩa từng phần", "Thúc đẩy lực lượng trung gian ngả hẳn về phía cách mạng.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 30, q: "Khẩu hiệu nào được nêu ra trong cao trào kháng Nhật cứu nước?", o: ["Đánh đuổi phát xít Nhật.", "Đánh đuổi Nhật, Pháp.", "Đánh đuổi Pháp, Nhật.", "Đánh đuổi đế quốc Pháp."], c: 0 },
+            { id: 31, q: "Trong cao trào kháng Nhật cứu nước, phong trào “Phá kho thóc, giải quyết nạn đói” đã diễn ra mạnh mẽ ở đâu?", o: ["Bắc bộ và Bắc Trung bộ.", "Trung du và miền núi Bắc bộ.", "Nam Trung bộ và Tây Nguyên.", "Đông Nam bộ và Tây Nam bộ."], c: 0 },
+            { id: 32, q: "Cao trào kháng Nhật cứu nước ở vùng thượng du và Trung du Bắc kỳ chủ yếu diễn ra với hình thức nào?", o: ["Chiến tranh du kích cục bộ", "Tổng khởi nghĩa", "Tổng công kích", "Tổng tiến công và nổi dậy"], c: 0 },
+            { id: 33, q: "Cao trào kháng Nhật cứu nước ở các đô thị chủ yếu diễn ra với hình thức nào?", o: ["Vũ trang tuyên truyền, diệt ác trừ gian.", "Phá kho thóc của Nhật", "Khởi nghĩa vũ trang", "Biểu tình, bãi công, đình công."], c: 3 },
+            { id: 34, q: "Quốc dân Đại hội Tân Trào (8/1945) được triệu tập bởi:", o: ["Tổng bộ Việt Minh.", "Đàng Cộng sản Đông Dương.", "Hồ Chí Minh.", "Quốc tế Cộng sản."], c: 0 },
+            { id: 35, q: "Quốc dân Đại hội Tân Trào (8/1945) không quyết định nội dung nào?", o: ["Ban hành Lệnh Khởi nghĩa (Quân lệnh số 1)", "Thông qua 10 chính sách lớn của Việt Minh.", "Lập Ủy ban giải phóng dân tộc Việt Nam.", "Quy định Quốc kỳ là cờ đỏ, sao vàng 5 cánh, Quốc ca là bài “Tiến quân ca”."], c: 0 },
+            { id: 36, q: "Đáp án nào sau đây KHÔNG PHẢI là điều kiện tạo nên thời cơ cách mạng chín muồi của Tổng khởi nghĩa Tháng Tám năm 1945 ở Việt Nam?", o: ["Phát xít Nhật đảo chính lật đổ Pháp ở Đông Dương.", "Đảng và quần chúng nhân dân đã sẵn sàng hành động.", "Lực lượng trung gian đã ngả hẳn về phía cách mạng.", "Phát xít Nhật đầu hàng quân Đồng minh không điều kiện."], c: 0 },
+            { id: 37, q: "Những địa phương giành được chính quyền sớm nhất trong Cách mạng Tháng Tám 1945 ở Việt Nam là:", o: ["Hải Dương, Bắc Giang, Hà Tĩnh, Quảng Nam.", "Cao Bằng, Bắc Cạn, Thái Nguyên, Tuyên Quang.", "Hải Dương, Bắc Giang, Thừa Thiên - Huế, Yên Bái.", "Bắc Giang, Hà Tĩnh, Hà Nội, Sài Gòn."], c: 0 },
+            { id: 38, q: "Khởi nghĩa thắng lợi ở đâu đã tạo điều kiện thuận lợi lớn cho quá trình Tổng khởi nghĩa Cách mạng Tháng Tám 1945 trên phạm vi cả nước?", o: ["Ở Hà Nội.", "Ở Thừa Thiên – Huế.", "Ở Sài Gòn.", "Ở Thái Nguyên."], c: 0 },
+            { id: 39, q: "Sau Cách mạng Tháng Tám năm 1945, Chủ tịch Hồ Chí Minh đánh giá tình hình Việt Nam như thế nào?", o: ["Vận mệnh dân tộc có những thách thức to lớn.", "Vận mệnh dân tộc \"như ngàn cân treo sợi tóc\"", "Vận mệnh dân tộc vô cùng khó khăn, nguy hiểm.", "Vận mệnh dân tộc vô cùng hiểm nghèo."], c: 1 },
+            { id: 40, q: "Điền từ còn trống trong Tuyên ngôn độc lập của nước Việt Nam Dân chủ Cộng hòa: “Pháp ....., Nhật ......, vua Bảo Đại ...... Dân ta đã đánh đổ các xiềng xích thực dân gần 100 năm nay để gây nên nước Việt Nam độc lập. Dân ta lại đánh đổ chế độ quân chủ mấy mươi thế kỷ mà lập nên chế độ Dân chủ Cộng hòa”?", o: ["Chạy/ hàng/ thoái vị.", "Hàng/chạy/ thoái vị.", "Thua/ đầu hàng/ thoái vị.", "Bại/ đầu hàng/ thoái vị."], c: 0 },
+            { id: 41, q: "Chủ trương và nhận thức mới của Đảng trong những năm 1936-1939 xác định kẻ thù nguy hại trước mắt của nhân dân Đông Dương là ai?", o: ["Chủ nghĩa phát xít.", "Chủ nghĩa đế quốc.", "Phong kiến.", "Bọn phản động thuộc địa và tay sai."], c: 3 },
+            { id: 42, q: "Phong trào đấu tranh sôi nổi nhất trong giai đoạn 1936 – 1939 là gì?", o: ["Đông Dương Đại hội.", "Xô Viết Nghệ Tĩnh.", "Phá kho thóc Nhật.", "Đòi Quyền sống đồng bào."], c: 0 },
+            { id: 43, q: "Để phù hợp với yêu cầu tập hợp lực lượng cách mạng trong những năm 1936-1939, Ban Chấp hành Trung ương Đảng quyết định thành lập mặt trận nào?", o: ["Mặt trận Liên Việt.", "Mặt trận Dân chủ Đông Dương.", "Mặt trận Việt Minh.", "Mặt trận dân tộc thống nhất phản đế Đông Dương."], c: 1 },
+            { id: 44, q: "Luận cương chính trị tháng 10/1930 xác định điều kiện cốt yếu cho thắng lợi của cách mạng Việt Nam là gì?", o: ["Sự lãnh đạo của Đảng Cộng sản.", "Chuẩn bị “võ trang bạo động” cho quần chúng.", "Tinh thần đoàn kết gắn bó với giai cấp vô sản thế giới.", "Lấy giai cấp vô sản là động lực chính của cách mạng."], c: 0 },
+            { id: 45, q: "Trong các điểm sau, điểm khác nhau giữa Cương lĩnh chính trị đầu tiên (tháng 2-1930) của Đảng và Luận cương chính trị tháng 10/1930 là gì?", o: ["Phương hướng chiến lược của cách mạng.", "Chủ trương tập hợp lực lượng cách mạng.", "Vai trò lãnh đạo cách mạng.", "Phương pháp cách mạng."], c: 1 },
+            { id: 46, q: "Văn kiện nào của Đảng xác định: Vạch ra nhiệm vụ đấu tranh trước mắt để khôi phục hệ thống tổ chức của Đảng và phong trào cách mạng, đặc biệt cần phải “gây dựng một đoàn thể bí mật, có kỷ luật nghiêm ngặt, cứng như sắt, vững như đồng, tức Đảng Cộng sản để hướng đạo quần chúng trên con đường giai cấp chiến đấu”?", o: ["Chương trình hành động của Đảng Cộng sản Đông Dương (6/1932).", "Cương lĩnh chính trị đầu tiên (2/1930).", "Luận cương chính trị (10/1930).", "Chỉ thị Nhật Pháp bắn nhau và hành động của chúng ta (3/1945)."], c: 0 },
+            { id: 47, q: "Hình thức tổ chức và đấu tranh trong giai đoạn 1936-1939 ở nước ta?", o: ["Công khai, hợp pháp.", "Nửa công khai, nửa hợp pháp.", "Bí mật, bất hợp pháp.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 48, q: "Đại hội lần thứ VII của Quốc tế Cộng sản (7/1935) bàn về vấn đề gì?", o: ["Giải quyết hậu quả của cuộc khủng hoảng kinh tế 1929-1933.", "Tiêu diệt chủ nghĩa đế quốc.", "Ngăn chặn chủ nghĩa phát xít.", "Cả ba phương án kia đều đúng."], c: 2 },
+            { id: 49, q: "Chủ trương chuyển hướng chỉ đạo chiến lược đặt nhiệm vụ giải phóng dân tộc lên hàng đầu của Đảng được bắt đầu từ Hội nghị Trung ương nào?", o: ["Hội nghị Trung ương lần thứ 5 (3/1938).", "Hội nghị Trung ương lần thứ 6 (11/1939).", "Hội nghị Trung ương lần thứ 7 (7/1940).", "Hội nghị Trung ương lần thứ 8 (5/1941)."], c: 1 },
+            { id: 50, q: "Từ tháng 9/1940, tại sao nhân dân Việt Nam rơi vào tình cảnh “một cỗ hai tròng”?", o: ["Thực dân Pháp đầu hàng và câu kết với Nhật để thống trị và bóc lột nhân dân Đông Dương.", "Thực dân Pháp câu kết với thế lực phong kiến trong nước để thống trị và bóc lột nhân dân Đông Dương.", "Thực dân Pháp đầu hàng và câu kết với Mỹ để thống trị và bóc lột nhân dân Đông Dương.", "Thực dân Pháp câu kết với Anh để thống trị và bóc lột nhân dân Đông Dương."], c: 0 },
+            { id: 51, q: "Hội nghị toàn quốc của Đảng (8/1945) xác định nguyên tắc để chỉ đạo khởi nghĩa là gì?", o: ["Chiến tranh du kích, giải phóng từng vùng.", "Đánh nhanh, thắng nhanh.", "Đánh chiếm vùng thành thị, sau đó mở rộng đến vùng nông thôn.", "Tập trung, thống nhất và kịp thời, đánh chiếm những nơi chắc thắng."], c: 3 },
+            { id: 52, q: "Trước Cách mạng Tháng Tám 1945, tổ chức nào thực hiện nhiệm vụ của một Chính phủ lâm thời?", o: ["Ủy ban khởi nghĩa toàn quốc.", "Đàng Cộng sản Đông Dương.", "Ủy ban dân tộc giải phóng Việt Nam.", "Mặt trận Việt Minh."], c: 2 },
+            { id: 53, q: "Bài học nào được xác định là nguồn gốc sức mạnh của Cách mạng Tháng Tám năm 1945?", o: ["Lợi dụng mâu thuẫn trong hàng ngũ kẻ thù.", "Nắm vững nghệ thuật khởi nghĩa, nghệ thuật chọn đúng thời cơ.", "Toàn dân nổi dậy trên nền tảng khối liên minh công - nông.", "Giương cao ngọn cờ độc lập dân tộc, kết hợp đúng đắn hai nhiệm vụ chống đế quốc và chống phong kiến."], c: 2 },
+            { id: 54, q: "Tên gọi của các tổ chức quần chúng trong Mặt trận Việt Minh?", o: ["Hội Dân chủ.", "Hội Cứu quốc.", "Hội Phản đế.", "Hội Giải phóng."], c: 1 },
+            { id: 55, q: "Trước năm 1945, cùng với các cuộc khởi nghĩa Bắc Sơn và binh biến Đô Lương, cuộc đấu tranh nào là “tiếng súng báo hiệu cho cuộc khởi nghĩa toàn quốc, là bước đầu đấu tranh bằng võ lực của các dân tộc ở một nước Đông Dương”?", o: ["Khởi nghĩa Yên Thế.", "Khởi nghĩa Nam kỳ.", "Đông Dương Đại hội.", "Khởi nghĩa Thái Nguyên."], c: 1 },
+            { id: 56, q: "Hội nghị quân sự cách mạng Bắc Kỳ (4/1945) quyết định thống nhất các lực lượng vũ trang và lấy tên là gì?", o: ["Cứu quốc quân.", "Việt Nam giải phóng quân.", "Quân đội nhân dân Việt Nam.", "Vệ quốc quân."], c: 1 },
+            { id: 57, q: "Chỉ thị “Nhật – Pháp bắn nhau và hành động của chúng ta” dự kiến thời cơ tổng khởi nghĩa là khi nào?", o: ["Khi quân Đồng minh kéo vào Đông Dương.", "Trước khi kết thúc Chiến tranh thế giới thứ II.", "Sau khi kết thúc Chiến tranh thế giới thứ II.", "Trước khi quân Đồng minh kéo vào Đông Dương."], c: 3 },
+            { id: 58, q: "Để làm tiền đề cho cuộc Tổng khởi nghĩa Tháng 8 năm 1945, Chỉ thị “Nhật - Pháp bắn nhau và hành động của chúng ta” đã đề ra chủ trương gì?", o: ["Phát động tổng khởi nghĩa.", "Phát động khởi nghĩa từng phần.", "Phát động cao trào kháng Nhật cứu nước.", "Cả ba phương án kia đều đúng."], c: 2 },
+            { id: 59, q: "Bài học kinh nghiệm hàng đầu trong đường lối cách mạng của Đảng được rút ra từ Cách mạng Tháng Tám năm 1945?", o: ["Lợi dụng mâu thuẫn trong hàng ngũ kẻ thù.", "Nắm vững nghệ thuật khởi nghĩa, nghệ thuật chọn đúng thời cơ.", "Toàn dân nổi dậy trên nền tảng khối liên minh công - nông.", "Giương cao ngọn cờ độc lập dân tộc, kết hợp và giải quyết đúng đắn hai nhiệm vụ chống đế quốc và chống phong kiến."], c: 3 },
+            { id: 60, q: "Mục đích chính của quân Anh vào miền Nam Việt Nam năm 1945 là gì?", o: ["Xâm lược Việt Nam.", "Đánh quân Pháp.", "Giúp thực dân Pháp quay trở lại xâm lược nước ta.", "Giải tán chính quyền thân Nhật Trần Trọng Kim."], c: 2 },
+            { id: 61, q: "Quyết định đặt tên nước là Việt Nam Dân chủ Cộng hòa, quy định quốc kỳ, quốc ca được đưa ra tại hội nghị/đại hội nào?", o: ["Hội nghị mở rộng của Ban Thường vụ Trung ương Đảng (9/3/1945).", "Hội nghị toàn quốc của Đảng (từ 13 đến 15/8/1945).", "Hội nghị quân sự cách mạng Bắc Kỳ (15/4/1945).", "Đại hội đại biểu quốc dân (còn gọi là Quốc dân đại hội) (16/8/1945)."], c: 3 },
+            { id: 62, q: "Hiệp ước Hoa – Pháp (28/2/1946) được ký kết ở đâu?", o: ["Paris.", "Trùng Khánh.", "Hương Cảng.", "Ma Cao."], c: 1 },
+            { id: 63, q: "Sự kiện nào mở đầu cho sự hoà hoãn giữa Việt Nam và Pháp sau Cách mạng Tháng Tám năm 1945?", o: ["Pháp ngừng bắn ở miền Nam.", "Việt Nam nhân nhượng với Pháp một số quyền lợi ở miền Bắc", "Hồ Chí Minh sang thăm nước Pháp.", "Ký kết Hiệp định Sơ bộ ngày 6-3-1946 giữa Việt Nam với Pháp."], c: 3 },
+            { id: 64, q: "Trong chỉ thị Kháng chiến kiến quốc, Đảng ta đưa ra nguyên tắc gì để đấu tranh với thực dân Pháp?", o: ["Độc lập về chính trị, nhân nhượng về kinh tế, văn hóa.", "Độc lập về chính trị, nhân nhượng về văn hóa.", "Độc lập về kinh tế, nhân nhượng về chính trị.", "Độc lập về chính trị, nhân nhượng về kinh tế."], c: 3 },
+            { id: 65, q: "Kết quả lớn nhất mà quân dân ta đạt được trong chiến dịch Việt Bắc – Thu Đông năm 1947 là:", o: ["Tiêu diệt nhiều sinh lực địch.", "Làm phá sản kế hoạch “đánh nhanh thắng nhanh”, buộc địch chuyển sang đánh lâu dài với ta.", "Bộ bộ đội chủ lực của ta trưởng thành hơn trong chiến đấu.", "Bảo vệ vững chắc căn cứ địa Việt Bắc."], c: 1 },
+            { id: 66, q: "Sắc lệnh số 17/SL (ngày 8/9/1945) thành lập Nha Bình dân học vụ nhằm:", o: ["Chăm lo đời sống nhân dân.", "Giáo dục tinh thần yêu nước và ý thức cách mạng cho nhân dân", "Chống các tệ nạn xã hội như rượu chè, cờ bạc, nghiện hút...", "Chăm lo công cuộc chống nạn mù chữ."], c: 3 },
+            { id: 67, q: "Phong trào mà Đảng ta đã vận động nhân dân thực hiện để chống nạn mù chữ sau Cách mạng Tháng Tám năm 1945 là gì?", o: ["Xây dựng nếp sống văn hóa mới.", "Bình dân học vụ.", "Bài trừ các tệ nạn xã hội.", "Xoá bỏ văn hóa thực dân nô dịch phản động."], c: 1 },
+            { id: 68, q: "Ngày 23/9/1945, nhân dân Nam Bộ đứng lên kháng chiến với tinh thần gì?", o: ["“Thà chết tự do còn hơn sống nô lệ”.", "“Quyết tử cho Tổ quốc quyết sinh”.", "Vì miền Nam “Thành đồng Tổ quốc”.", "“Dậy mà đi hỡi đồng bào ơi!”."], c: 0 },
+            { id: 69, q: "Để gạt mũi nhọn tấn công của kẻ thù, Đảng ta đã tuyên bố tự giải tán vào thời gian nào và lập ra tổ chức gì để tiếp tục công khai tuyên truyền đường lối của Đảng?", o: ["02/09/1945 - Hội Nghiên cứu Chủ nghĩa Mác.", "25/11/1945 - Hội Nghiên cứu Chủ nghĩa Mác - Lênin.", "03/02/1946 - Hội Nghiên cứu Chủ nghĩa Mác – Lênin ở Đông Dương.", "11/11/1945 - Hội Nghiên cứu Chủ nghĩa Mác ở Đông Dương."], c: 3 },
+            { id: 70, q: "Khó khăn nào đe dọa trực tiếp đến nền độc lập của Việt Nam sau Cách mạng Tháng Tám năm 1945?", o: ["Chính quyền cách mạng non trẻ.", "Kinh tế kiệt quệ và nạn đói hoành hành", "Hơn 90% dân số không biết chữ", "Các thế lực đế quốc và phản động bao vây, chống phá."], c: 3 },
+            { id: 71, q: "Kế hoạch Đơ Lạt Đơ Tátxinhi (Jean de Lattre de Tassigny) đã làm cho cuộc kháng chiến của ta gặp khó khăn ở khu vực nào?", o: ["Căn cứ địa Việt Bắc.", "Vùng tự do.", "Vùng sau lưng địch.", "Liên khu V và Nam bộ."], c: 2 },
+            { id: 72, q: "Điểm mấu chốt của Kế hoạch Nava năm 1953 của thực dân Pháp là:", o: ["Binh lực mạnh.", "Binh lực mạnh kết hợp với không quân.", "Dàn đều lực lượng khắp Việt Nam.", "Tập trung binh lực."], c: 3 },
+            { id: 73, q: "Âm mưu của Pháp – Mỹ khi xây dựng tập đoàn cứ điểm Điện Biên Phủ là gì?", o: ["Thu hút và tiêu diệt bộ đội chủ lực của Việt Nam.", "Bảo vệ vùng Tây Bắc.", "Giành lại thế chủ động tại rừng núi Tây Bắc.", "Ngăn chặn sự liên lạc giữa Việt Nam với Lào."], c: 0 },
+            { id: 74, q: "Phương châm tác chiến của ta trong chiến dịch Điện Biên Phủ là gì?", o: ["Đánh nhanh, thắng nhanh.", "Đánh thần tốc, táo bạo, chắc thắng.", "Đánh thần tốc, táo bạo.", "Đánh chắc, tiến chắc."], c: 3 },
+            { id: 75, q: "Sự kiện nào trong năm 1945 – 1946 khẳng định chính quyền dân chủ nhân dân được củng cố, nền móng của chế độ mới được xây dựng ở nước ta?", o: ["Tổng tuyển cử trong cả nước 6/1/1946.", "Bầu cử Hội đồng nhân dân các cấp.", "Thành lập Ủy ban hành chính các cấp.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 76, q: "Chính phủ ta đã đồng ý nhân nhượng thêm cho Pháp một số quyền lợi nào khi ký Tạm ước 14/9/1946?", o: ["Một số quyền lợi về kinh tế và văn hoá.", "Chấp nhận cho Pháp đưa 15.000 quân ra Bắc.", "Một số quyền lợi về chính trị và quân sự.", "Một số quyền lợi về kinh tế và quân sự."], c: 0 },
+            { id: 77, q: "Chính phủ ta đã nhân nhượng với quân đội và tay sai của Tưởng sau Cách mạng Tháng Tám 1945 như thế nào?", o: ["Chấp nhận tiêu tiền Trung Quốc; cung cấp lương thực, thực phẩm cần thiết cho 20 vạn quân Tưởng.", "Chấp nhận mở rộng thành phần đại biểu Quốc hội, đồng ý bổ sung thêm 70 đại biểu Quốc hội không qua bầu cử cho những người thuộc tổ chức tay sai của quân Tưởng.", "Cải tổ, mở rộng thành phần Chính phủ liên hiệp, trong đó có nhiều ghế Bộ trưởng cho những người thuộc tổ chức tay sai của quân Tưởng.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 78, q: "Lời kêu gọi nào dưới đây của Chủ tịch Hồ Chí Minh nhằm giải quyết nạn đói sau Cách mạng Tháng Tám 1945?", o: ["Không một tấc đất bỏ hoang.", "Tấc đất, tấc vàng.", "Tăng gia sản xuất! Tăng gia sản xuất ngay! Tăng gia sản xuất nữa!.", "Cả ba phương án kia đều đúng."], c: 2 },
+            { id: 79, q: "Nhằm khắc phục khó khăn về tài chính sau Cách mạng Tháng Tám 1945, Chính phủ và Chủ tịch Hồ Chí Minh đã tổ chức, phát động nhân dân tham gia phong trào nào?", o: ["“Ngày đồng tâm”.", "“Tuần lễ vàng”.", "“Tấc đất, tấc vàng”.", "“Nhường cơm, xẻ áo”."], c: 1 },
+            { id: 80, q: "“Quyết tử cho Tổ quốc quyết sinh” là lời khen ngợi của Chủ tịch Hồ Chí Minh đối với tổ chức nào?", o: ["Trung đoàn Thủ đô", "Vệ quốc quân.", "Việt Nam giải phóng quân.", "Đội cứu quốc quân."], c: 0 },
+            { id: 81, q: "Điền từ còn thiếu trong “Lời kêu gọi toàn quốc kháng chiến” của Chủ tịch Hồ Chí Minh (19/12/1946): “Chúng ta muốn hòa bình, chúng ta phải nhân nhượng. Nhưng chúng ta càng ...... thực dân Pháp càng ....., vì chúng quyết tâm ..... một lần nữa!”?", o: ["Nhân nhượng/ lấn tới/ cướp nước ta.", "Nhân nhượng/ sấn tới/ chiếm nước ta.", "Nhẫn nhịn/ lấn tới/ chiếm nước ta.", "Nhẫn nhịn/ sấn tới/ cướp nước ta."], c: 0 },
+            { id: 82, q: "Đường lối kháng chiến chống Pháp “toàn dân, toàn diện, trường kì, tự lực cánh sinh và tranh thủ sự ủng hộ của quốc tế” đề ra trong văn kiện nào?", o: ["Chỉ thị “Toàn dân kháng chiến” của Ban Thường vụ Trung ương Đảng (12/12/1946)", "“Lời kêu gọi toàn quốc kháng chiến” của Chủ tịch Hồ Chí Minh (19/12/1946).", "Tác phẩm “Kháng chiến nhất định thắng lợi” của Trường Chinh (8/1947).", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 83, q: "Để ghi nhận tinh thần chiến đấu quả cảm của nhân dân Nam Bộ sau ngày 2/9/1945, Chủ tịch Hồ Chí Minh đã thay mặt Chính phủ phong tặng danh hiệu gì cho đồng bào miền Nam?", o: ["“Thành đồng Tổ quốc”.", "“Miền Nam gian khổ anh hùng”.", "“Chân đồng vai sắt, đánh giỏi, bắn trúng”.", "“Miền Nam đi trước về sau”."], c: 0 },
+            { id: 84, q: "Đảng ta đã phát động phong trào gì để ủng hộ nhân lực cho Nam Bộ kháng chiến chống Pháp từ ngày 23/9/1945?", o: ["“Vì miền Nam anh dũng”", "“Tất cả vì miền Nam ruột thịt”.", "“Thóc không thiếu một cân, quân không thiếu một người”.", "“Xẻ dọc Trường Sơn đi cứu nước”."], c: 1 },
+            { id: 85, q: "Tổng chỉ huy quân đội Việt Nam trong chiến dịch Điện Biên Phủ năm 1954 là:", o: ["Võ Nguyên Giáp.", "Nguyễn Tuân.", "Hồ Chí Minh.", "Trường Chinh."], c: 0 },
+            { id: 86, q: "Theo Hiệp định Giơ-ne-vơ năm 1954 về Đông Dương, Việt Nam sẽ thống nhất đất nước bằng con đường:", o: ["Tổng tuyển cử tự do trong cả nước dưới sự giám sát của một Ủy ban quốc tế.", "Thỏa thuận giữa chính quyền hai bên để sát nhập 2 miền sau khi Pháp rút hết.", "Trưng cầu dân ý hai miền để xác định việc thống nhất sẽ diễn ra bằng cách thức nào.", "Trưng cầu ý kiến của nhân dân Nam Bộ để xác định tương lai của miền Nam Việt Nam."], c: 0 },
+            { id: 87, q: "Ai là trưởng đoàn đại biểu Việt Nam đến dự Hội nghị Giơ-ne-vơ năm 1954 về Đông Dương?", o: ["Nguyễn Duy Trinh.", "Phạm Văn Đồng.", "Xuân Thuỷ.", "Nguyễn Thị Bình."], c: 1 },
+            { id: 88, q: "Sau thất bại ở Biên giới Thu - Đông năm 1950, thực dân Pháp đã:", o: ["Nhờ Mỹ can thiệp vào Đông Dương.", "Rút quân đội khỏi Đông Dương.", "Thực hiện kế hoạch Đờ Lát đơ Tátxinhi.", "Tiếp tục đánh lên Việt Bắc."], c: 2 },
+            { id: 89, q: "Mục tiêu chủ yếu của Pháp khi thực hiện kế hoạch Đờ Lát đơ Tátxinhi (1950) là:", o: ["Tiêu diệt nhanh chóng quân chủ lực của ta.", "Nhanh chóng kết thúc chiến tranh ở Đông Dương.", "Củng cố cho chính quyền thực dân Pháp ở Đông Dương.", "Giữ vững thế chủ động của Pháp trên chiến trường Đông Dương."], c: 1 },
+            { id: 90, q: "Sự kiện nào sau đây khiến Đảng ta thay đổi chiến lược từ hoà hoãn với Tưởng để chống Pháp sang hòa hoãn với Pháp để đuổi Tưởng?", o: ["Pháp mở đầu chiến tranh xâm lược Việt Nam lần hai (23/9/1945).", "Hiệp ước Hoa - Pháp được kí kết (28/2/1946).", "Hiệp định Sơ bộ Việt - Pháp được kí kết (6/3/1946).", "Tạm ước Việt - Pháp được kí kết (14/9/1946)."], c: 1 },
+            { id: 91, q: "Từ sau chiến dịch Việt Bắc Thu - Đông 1947, thực dân Pháp tăng cường thực hiện chính sách gì ở Việt Nam?", o: ["Mở rộng địa bàn chiếm đóng khắp cả nước.", "Phòng ngự đồng bằng Bắc Bộ.", "Dùng người Việt đánh người Việt, lấy chiến tranh nuôi chiến tranh.", "Tập trung quân Âu Phi, mở cuộc tấn công lên Việt Bắc lần thứ hai."], c: 2 },
+            { id: 92, q: "Chiến thắng nào trong kháng chiến chống thực dân Pháp (1945-1954) có ý nghĩa làm xoay chuyển cục diện Đông Dương?", o: ["Chiến dịch Hòa Bình (1951 – 1952).", "Chiến dịch Việt Bắc thu- đông 1947", "Chiến dịch Điện Biên Phủ 1954", "Chiến dịch Biên giới thu- đông 1950"], c: 2 },
+            { id: 93, q: "Những câu thơ sau nói đến chiến thắng lịch sử nào của dân tộc trong cuộc kháng chiến chống Pháp (1945-1954): “Năm mươi sáu ngày đêm khoét núi, ngủ hầm/ mưa dầm, cơm vắt/ Máu trộn bùn non/ Gan không núng, chí không mòn!”?", o: ["Chi dịch Việt Bắc Thu- Đông năm 1947", "Chiến dịch Biên giới Thu- Đông năm 1950", "Cuộc tiến công chiến lược Đông- Xuân 1953-1954", "Chiến dịch Điện Biên Phủ năm 1954"], c: 3 },
+            { id: 94, q: "Điểm tương đồng về mục tiêu mở các chiến dịch trong kháng chiến chống thực dân Pháp (1945-1954) của quân và dân Việt Nam là:", o: ["Mở rộng căn cứ địa Việt Bắc", "Tiêu diệt một bộ phận quan trọng sinh lực địch", "Giành quyền chủ động trên chiến trường chính Bắc Bộ.", "Phá vỡ âm mưu bình định, lấn chiếm của Pháp."], c: 1 },
+            { id: 95, q: "Sau Hội nghị Bộ Chính trị đặc biệt (3/1964), một phong trào thi đua của nhân dân miền Bắc để hưởng ứng Lời kêu gọi của Chủ tịch Hồ Chí Minh đã ra đời, đó là:", o: ["Mỗi người làm việc bằng hai để đền đáp lại cho đồng bào miền Nam ruột thịt.", "Ba sẵn sàng.", "Ba đảm đang.", "Thóc không thiếu một cân, quân không thiếu một người."], c: 0 },
+            { id: 96, q: "Chiến thắng quân sự đầu tiên của Quân Giải phóng miền Nam Việt Nam đánh bại chiến thuật “trực thăng vận” và “thiết xa vận” của đế quốc Mỹ là:", o: ["Chiến thắng Ấp Bắc (1/1963).", "Chiến thắng Bình Giã (12/1964).", "Chiến thắng An Lão (12/1964).", "Chiến thắng Đồng Xoài (7/1965)."], c: 0 },
+            { id: 97, q: "Cơ quan trực tiếp lãnh đạo, chỉ đạo phong trào cách mạng miền Nam Việt Nam trong thời kỳ kháng chiến chống Mỹ là:", o: ["Trung ương Cục miền Nam.", "Mặt trận Dân tộc giải phóng miền Nam Việt Nam.", "Chính phủ cách mạng lâm thời Cộng hòa miền Nam Việt Nam.", "Mặt trận Tổ quốc Việt Nam."], c: 0 },
+            { id: 98, q: "Phong trào thi đua tiêu biểu cho lòng yêu nước, nhiệt huyết cách mạng của thế hệ thanh niên miền Bắc trong thời kỳ kháng chiến chống Mỹ là:", o: ["Phong trào “Ba sẵn sàng”.", "Phong trào “Năm xung phong”.", "Phong trào “Nhằm thẳng quân thù mà bắn”.", "Phong trào “Tuổi trẻ giữ nước”."], c: 0 },
+            { id: 99, q: "Trước cuộc Tổng tiến công và nổi dậy Tết Mậu Thân năm 1968, Quân giải phóng miền Nam Việt Nam đã tiến hành cuộc nghi binh chiến lược tại:", o: ["Đường 9 Khe Sanh (Quảng Trị).", "Vạn Tường (Quảng Ngãi).", "Núi Thành (Quảng Nam).", "An Lão (Bình Định)."], c: 0 },
+            { id: 100, q: "Thắng lợi chiến lược mà Việt Nam đạt được trong cuộc Tổng tiến công và nổi dậy Tết Mậu Thân năm 1968 là:", o: ["Buộc Mỹ phải chấp nhận đàm phán để kết thúc chiến tranh.", "Buộc Mỹ phải tuyên bố ngừng ném bom đánh phá miền Bắc.", "Thúc đẩy phong trào phản đối chiến tranh Việt Nam ngay tại nước Mỹ.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 101, q: "Trưởng đoàn đại biểu Chính phủ cách mạng lâm thời Cộng hòa miền Nam Việt Nam tham gia tại Hội nghị Paris từ năm 1969 đến năm 1973 là:", o: ["Nguyễn Thị Bình.", "Lê Đức Thọ.", "Xuân Thủy.", "Phạm Văn Đồng."], c: 0 },
+            { id: 102, q: "Tại kỳ họp đặc biệt của Quốc hội khóa III (9/1969) đã bầu ai làm Chủ tịch Nước Việt Nam Dân chủ Cộng hòa?", o: ["Tôn Đức Thắng.", "Nguyễn Lương Bằng.", "Nguyễn Hữu Thọ.", "Huỳnh Tấn Phát."], c: 0 },
+            { id: 103, q: "Để chống lại chiến lược “Việt Nam hóa chiến tranh” của Mỹ, Hội nghị lần thứ 18 BCH Trung ương Đảng (1/1970) đã có chủ trương:", o: ["Lấy nông thôn làm hướng tiến công chính.", "Lấy đô thị làm hướng tiến công chính.", "Lấy vùng rừng núi làm hướng tiến công chính.", "Cả ba phương án kia đều sai."], c: 0 },
+            { id: 104, q: "Chiến thắng nào khẳng định: Quân Giải phóng miền Nam dám đánh và đánh thắng giặc Mỹ xâm lược?", o: ["Chiến thắng Núi Thành (5/1965).", "Chiến thắng Ấp Bắc (1/1963).", "Chiến thắng Vạn Tường (8/1965).", "Chiến thắng mùa khô 1965 - 1966."], c: 2 },
+            { id: 105, q: "Chiến thắng nào khẳng định: Quân Giải phóng miền Nam có thể đánh bại quân chủ lực Mỹ trong “Chiến tranh cục bộ”?", o: ["Chiến thắng Vạn Tường (8/1965).", "Chiến thắng Núi Thành (5/1965).", "Chiến thắng mùa khô 1966 - 1967.", "Chiến thắng Plei Me (Plây-me) (12/1965)."], c: 0 },
+            { id: 106, q: "Sự kiện nào đánh dấu sự sụp đổ hoàn toàn của chiến lược “Chiến tranh cục bộ”?", o: ["Cuộc Tổng tiến công và nổi dậy Tết Mậu Thân 1968.", "Chiến thắng mùa khô 1965 - 1966.", "Chiến thắng mùa khô 1966 - 1967.", "Chiến thắng Plâyme, Đất Cuốc, Bàu Bàng."], c: 0 },
+            { id: 107, q: "Cuộc Tổng tiến công và nổi dậy Tết Mậu Thân 1968 có gì khác so với các cuộc tiến công trước đó của quân ta?", o: ["Đây là cuộc tiến công có quy mô lớn trên toàn Miền Nam mà hướng trọng tâm là các đô thị.", "Đây là cuộc tiến công đầu tiên của Quân giải phóng Miền Nam có sự phối hợp nổi dậy của quần chúng.", "Đây là cuộc tiến công lớn đầu tiên mà Quân giải phóng Miền Nam trực tiếp chiến đấu với quân viễn chinh Mỹ.", "Đây là cuộc tiến công đầu tiên có sự kết hợp giữa tấn công của quân đội chủ lực và nổi dậy của quần chúng ở trên toàn miền Nam."], c: 0 },
+            { id: 108, q: "Điểm giống nhau giữa chiến lược “Chiến tranh đặc biệt” với “Việt Nam hoá chiến tranh” là:", o: ["Quân đội ngụy là lực lượng chủ lực.", "Quân đội ngụy là một bộ phận của lực lượng chủ lực “tìm diệt”.", "Vai trò của quân Mỹ và hệ thống cố vấn Mỹ giảm dần.", "Hệ thống cố vấn Mỹ được tăng cường tối đa, trong khi đó viện trợ Mỹ giảm dần."], c: 0 },
+            { id: 109, q: "Tính chất thâm độc, xảo quyệt của chiến lược “Việt Nam hoá chiến tranh” là vì:", o: ["Quân đội Mỹ có rút dần, nhưng quân đội ngụy tăng mạnh cùng với sự viện trợ lớn của Mỹ.", "Nó gắn với âm mưu dùng người Đông Dương đánh người Đông Dương.", "Mỹ lợi dụng những chia rẽ, bất đồng trong phe Xã hội chủ nghĩa để tiến hành các hoạt động ngoại giao nhằm chia rẽ, cô lập cách mạng Việt Nam.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 110, q: "Cuộc tiến công chiến lược năm 1972 của quân ta có ý nghĩa lịch sử là:", o: ["Đánh dấu sự sụp đổ hoàn toàn của chiến lược “Việt Nam hoá chiến tranh”.", "Đánh dấu sự sụp đổ căn bản của chiến lược “Việt Nam hoá chiến tranh”.", "Đánh dấu sự sụp đổ hoàn toàn của chiến tranh thực dân mới của Mỹ.", "Đánh dấu sự tan rã hoàn toàn của ngụy quân Sài Gòn."], c: 1 },
+            { id: 111, q: "Từ thắng lợi của phong trào Đồng Khởi (1960), tổ chức chính trị nào đã ra đời ở miền Nam nhằm tập hợp quần chúng nhân dân đấu tranh chống đế quốc, tay sai?", o: ["Mặt trận Dân tộc giải phóng miền Nam Việt Nam.", "Mặt trận Liên Việt.", "Mặt trận Tổ quốc Việt Nam.", "Mặt trận Dân tộc thống nhất miền Nam Việt Nam."], c: 0 },
+            { id: 112, q: "Đại hội Đảng lần thứ III (9/1960) xác định vai trò của cách mạng dân tộc dân chủ nhân dân (DTDCND) ở miền Nam như thế nào?", o: ["Cách mạng DTDCND ở miền Nam giữ vai trò quyết định nhất đối với sự nghiệp cách mạng Việt Nam.", "Cách mạng DTDCND ở miền Nam giữ vai trò quyết định trực tiếp đối với sự nghiệp giải phóng miền Nam và sự nghiệp thống nhất nước nhà.", "Cách mạng DTDCND ở miền Nam là tiền tuyến còn miền Bắc là hậu phương.", "Cách mạng DTDCND ở miền Nam giữ vai trò quan trọng đối với sự nghiệp cách mạng toàn dân tộc."], c: 1 },
+            { id: 113, q: "Trong giai đoạn 1965-1968, ở miền Nam, đế quốc Mỹ đã thực hiện chiến lược chiến tranh nào?", o: ["Chiến lược 'chiến tranh đặc biệt'.", "Chiến lược 'chiến tranh đơn phương'.", "Chiến lược 'chiến tranh cục bộ'.", "Chiến lược 'Việt Nam hóa chiến tranh'."], c: 2 },
+            { id: 114, q: "Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 13 (1967) chủ trương mở mặt trận nào để tiến công địch?", o: ["Mặt trận quân sự.", "Mặt trận chính trị.", "Mặt trận ngoại giao.", "Mặt trận binh vận."], c: 2 },
+            { id: 115, q: "Đáp án nào sau đây KHÔNG PHẢI là ý nghĩa thắng lợi cuộc tổng tiến công chiến lược 1972 của quân ta?", o: ["Buộc Mỹ ngừng ngay cuộc ném bom đánh phá miền Bắc 12 ngày đêm.", "Mở ra một bước ngoặt cho cuộc kháng chiến chống Mỹ.", "Giáng một đòn mạnh mẽ vào quân ngụy và quốc sách “bình định” của “Việt Nam hoá chiến tranh”.", "Buộc Mỹ tuyên bố “Mỹ hoá” trở lại chiến tranh xâm lược, thừa nhận sự thất bại của chiến lược “Việt Nam hoá chiến tranh”."], c: 0 },
+            { id: 116, q: "Người đại diện cho Chính phủ Việt Nam Dân chủ Cộng hoà kí Hiệp định Paris 1973 - Hiệp định chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam là:", o: ["Nguyễn Duy Trinh.", "Phạm Văn Đồng.", "Lê Đức Thọ.", "Ung Văn Khiêm."], c: 0 },
+            { id: 117, q: "Sự phối hợp của quân dân các nước nào đã đập tan cuộc hành quân “Lam Sơn 719” (3/1971) của Mỹ-ngụy?", o: ["Quân dân của Việt Nam và Lào.", "Quân dân của Việt Nam và Campuchia.", "Quân dân của Việt Nam, Lào, Campuchia.", "Quân dân của Lào và Campuchia."], c: 2 },
+            { id: 118, q: "Mỹ thực hiện cuộc Chiến tranh phá hoại miền Bắc lần thứ hai (1972) nhằm:", o: ["Cứu nguy cho chiến lược “Việt Nam hoá chiến tranh” và tạo thế mạnh trên bàn đàm phán ở Hội nghị Paris.", "Ngăn chặn sự chi viện của miền Bắc đối với miền Nam.", "Làm lung lay ý chí quyết tâm chống Mỹ, cứu nước của nhân dân ta.", "Phong tỏa cảng Hải Phòng và các sông, luồng lạch, vùng biển miền Bắc."], c: 0 },
+            { id: 119, q: "Nội dung nào của Hiệp định Paris 1973 có ý nghĩa nhất đối với sự nghiệp giải phóng miền Nam?", o: ["Mỹ và các nước cam kết tôn trọng độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ của Việt Nam.", "Mỹ rút hết quân viễn chinh và quân chư hầu về nước.", "Các bên để cho nhân dân miền Nam Việt Nam tự do quyết định tương lai chính trị của họ thông qua cuộc tổng tuyển cử tự do.", "Các bên ngừng bắn tại chỗ, trao trả cho nhau tù binh và dân thường bị bắt."], c: 1 },
+            { id: 120, q: "Thắng lợi có ý nghĩa quan trọng của Hiệp định Paris đối với sự nghiệp kháng chiến chống Mỹ, cứu nước của nhân dân ta là:", o: ["Tạo thời cơ thuận lợi để nhân dân ta tiến lên đánh cho “ngụy nhào”.", "Đã đánh cho “Mỹ cút”, “ngụy nhào”.", "Làm phá sản hoàn toàn chiến lược “Việt Nam hoá chiến tranh” của Mỹ.", "Tạo thời cơ thuận lợi để nhân dân ta tiến lên đánh cho “Mỹ cút”."], c: 3 },
+            { id: 121, q: "Tuyến đường vận chuyển chiến lược Bắc – Nam trên bộ còn có tên gọi là:", o: ["Đường mòn Hồ Chí Minh.", "Đường Trường Sơn.", "Đường 559.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 122, q: "Chiến thắng Phước Long là cơ sở quan trọng để Đảng ta khẳng định điều gì?", o: ["Thế và lực của quân đội Sài Gòn đã suy yếu rõ rệt.", "Khả năng quay lại của Mỹ không còn nữa.", "Khả năng tiến hành giải phóng Miền Nam có thể với nhịp độ nhanh hơn, mạnh hơn.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 123, q: "Chiến thắng Tây Nguyên (3/1975) có ý nghĩa như thế nào đối với cuộc kháng chiến chống Mỹ, cứu nước?", o: ["Nó đã chuyển cuộc kháng chiến chống Mỹ, cứu nước sang giai đoạn mới: Tiến hành Tổng tiến công chiến lược trên toàn Miền Nam.", "Có ý nghĩa quyết định nhất cho cuộc tiến công giải phóng hoàn toàn Miền Nam.", "Làm tan rã chính quyền của Việt Nam Cộng hòa trên toàn miền Trung và Tây Nguyên.", "Làm sụp đổ ý chí chiến đấu của quân đội Sài Gòn."], c: 0 },
+            { id: 124, q: "Chiến dịch Hồ Chí Minh diễn ra trong thời gian nào?", o: ["Từ ngày 26 đến ngày 30 tháng 4 năm 1975.", "Từ ngày 26 đến ngày 1 tháng 5 năm 1975.", "Từ ngày 25 đến ngày 30 tháng 4 năm 1975.", "Từ ngày 25 đến ngày 1 tháng 5 năm 1975."], c: 0 },
+            { id: 125, q: "Tỉnh cuối cùng được giải phóng trong năm 1975 là:", o: ["Châu Đốc.", "Bến Tre.", "Cà Mau.", "Long An."], c: 0 },
+            { id: 126, q: "Hội nghị Trung ương nào của Đảng mở đường cho sự bùng nổ của phong trào Đồng Khởi ở miền Nam đầu năm 1960?", o: ["Hội nghị Trung ương lần thứ 12 (3/1957).", "Hội nghị Trung ương lần thứ 13 (12/1957).", "Hội nghị Trung ương lần thứ 14 (11/1958).", "Hội nghị Trung ương lần thứ 15 (1/1959)."], c: 3 },
+            { id: 127, q: "Đại hội Đảng lần thứ III (9/1960) đã xác định mục tiêu chung của cách mạng ở hai miền Nam Bắc là:", o: ["Giải phóng miền Nam, hòa bình thống nhất đất nước.", "Lật đổ chính thể Việt Nam Cộng hòa.", "Đánh đuổi đế quốc Mỹ.", "Hoàn thành cách mạng xã hội chủ nghĩa."], c: 0 },
+            { id: 128, q: "Đại hội III của Đảng (9/1960) xác định nhiệm vụ trung tâm trong suốt thời kỳ quá độ lên chủ nghĩa xã hội ở Việt Nam là:", o: ["Cách mạng tư tưởng, văn hóa.", "Công nghiệp hóa xã hội chủ nghĩa.", "Cải tạo xã hội chủ nghĩa đối với nông nghiệp, thủ công nghiệp.", "Phát triển thành phần kinh tế quốc doanh."], c: 1 },
+            { id: 129, q: "Hội nghị Trung ương Đảng lần thứ 6 (7/1954) xác định kẻ thù chính của Việt Nam lúc này là:", o: ["Đế quốc Mỹ.", "Thực dân Pháp.", "Chính quyền Ngô Đình Diệm.", "Đế quốc Mỹ và thực dân Pháp."], c: 0 },
+            { id: 130, q: "Sau ngày Hiệp định Genève năm 1954 được ký kết, cách mạng Việt Nam phải đối mặt với một khó khăn từ tình hình quốc tế là:", o: ["Mâu thuẫn giữa Việt Nam và Trung Quốc.", "Mâu thuẫn giữa Trung Quốc và Liên Xô.", "Mâu thuẫn giữa Việt Nam và Liên Xô.", "Mâu thuẫn giữa Cuba và Trung Quốc."], c: 1 },
+            { id: 131, q: "Đặc điểm lớn nhất của cách mạng Việt Nam sau tháng 7/1954 là gì?", o: ["Kẻ thù chính lúc này là đế quốc Mỹ với tiềm lực kinh tế và quân sự hùng mạnh.", "Miền Bắc đi lên chủ nghĩa xã hội từ một nền nông nghiệp lạc hậu.", "Đất nước bị chia thành hai miền, có hai chế độ chính trị xã hội khác nhau.", "Miền Nam trở thành thuộc địa kiểu mới, do chính quyền tay sai Ngô Đình Diệm quản lý."], c: 2 },
+            { id: 132, q: "Đối với vấn đề cải tạo công thương nghiệp tư bản tư doanh, Hội nghị Trung ương Đảng lần thứ 16 (5/1959) chủ trương:", o: ["Cải tạo hòa bình đối với giai cấp tư sản.", "Tịch thu toàn bộ tư liệu sản xuất của giai cấp tư sản.", "Duy trì thành phần kinh tế tư bản tư nhân.", "Cả ba phương án kia đều sai."], c: 0 },
+            { id: 133, q: "Phong trào Đồng Khởi (1960) đã làm tan rã chính quyền địch nhiều thôn, xã và thành lập nên tổ chức quần chúng có tên là gì?", o: ["Ủy ban nhân dân tự quản.", "Chính quyền Xô Viết.", "Chuyên chính vô sản.", "Chính quyền cách mạng."], c: 3 },
+            { id: 134, q: "Ai được bầu làm Bí thư Trung ương cục miền Nam đầu tiên?", o: ["Phạm Hùng.", "Nguyễn Văn Linh.", "Phan Đăng Lưu.", "Lê Duẩn."], c: 1 },
+            { id: 135, q: "Đường lối công nghiệp hoá đất nước đã được hình thành từ đại hội nào của Đảng Cộng sản Việt Nam?", o: ["Đại hội III của Đảng (1960).", "Đại hội IV của Đảng (1976).", "Đại hội V của Đảng (1982).", "Đại hội VI của Đảng (1986)."], c: 0 },
+            { id: 136, q: "Trong Chỉ thị “Về Phương hướng và nhiệm vụ công tác trước mắt của cách mạng miền Nam” (1/1961), Đảng xác định tiến công địch bằng ba mũi giáp công là:", o: ["Kinh tế, chính trị, văn hóa.", "Quân sự, chính trị, binh vận.", "Quân sự, binh vận, ngoại giao.", "Quân sự, chính trị, kinh tế."], c: 1 },
+            { id: 137, q: "Trong giai đoạn 1961-1965, ở miền Nam, đế quốc Mỹ đã thực hiện chiến lược chiến tranh nào?", o: ["Chiến lược 'chiến tranh đặc biệt'.", "Chiến lược 'chiến tranh đơn phương'.", "Chiến lược 'chiến tranh cục bộ'.", "Chiến lược 'Việt Nam hóa chiến tranh'."], c: 0 },
+            { id: 138, q: "Mục tiêu tấn công của cuộc hành quân tìm diệt Gian-xơn-Xi-ty của Mỹ trong chiến lược “chiến tranh cục bộ” (1965-1968) là gì?", o: ["Căn cứ U Minh.", "Chiến khu Dương Minh Châu.", "Chiến khu rừng Sát.", "Căn cứ Trảng Bàng - Bến Súc - Củ Chi."], c: 1 },
+            { id: 139, q: "Đâu là biểu hiện cho thấy nước nhà đã được thống nhất về mặt Nhà nước?", o: ["Các tổ chức chính trị-xã hội được thống nhất cả nước với tên gọi mới.", "Quốc hội chung của cả nước quyết định Thủ đô nước Cộng hòa Xã hội Chủ nghĩa Việt Nam là Hà Nội; đổi tên Sài Gòn thành Thành phố Hồ Chí Minh.", "Quốc hội chung của cả nước quyết định đặt tên nước là nước Cộng hòa Xã hội Chủ nghĩa Việt Nam; quy định Quốc kỳ, Quốc ca, Quốc huy.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 140, q: "Đặc điểm lớn nào của cách mạng nước ta được Đại hội IV của Đảng (1976) khẳng định là quy định nội dung, hình thức, bước đi của cách mạng xã hội chủ nghĩa ở nước ta?", o: ["Nước ta đang ở trong quá trình từ một xã hội mà nền kinh tế còn phổ biến là sản xuất nhỏ tiến thẳng lên chủ nghĩa xã hội, bỏ qua giai đoạn phát triển tư bản chủ nghĩa.", "Tổ quốc ta đã hòa bình, độc lập, thống nhất, cả nước tiến lên chủ nghĩa xã hội với nhiều thuận lợi rất lớn, song cũng còn nhiều khó khăn.", "Cách mạng xã hội chủ nghĩa ở nước ta tiến hành trong hoàn cảnh quốc tế thuận lợi, song cuộc đấu tranh “ai thắng ai” giữa thế lực cách mạng và thế lực phản cách mạng trên thế giới còn gay go, quyết liệt.", "Cả ba phương án kia đều đúng."], c: 0 },
+            { id: 141, q: "Ý đồ của Mỹ khi thực hiện cuộc hành quân tìm diệt Gian-xơn Xi-ty trong chiến lược “chiến tranh cục bộ” (1965-1968) là gì?", o: ["Tiêu diệt quân chủ lực và cơ quan đầu não kháng chiến của ta.", "Đánh bại quân giải phóng chủ lực của ta.", "Giành lại thế chủ động trên chiến trường.", "Động viên tinh thần, củng cố quân đội Sài Gòn."], c: 0 },
+            { id: 142, q: "Quân dân miền Bắc đập tan cuộc tập kích chiến lược bằng B52 của đế quốc Mỹ trong bao nhiêu ngày đêm và vào thời gian nào?", o: ["10 ngày đêm từ 15 đến 25/10/1970.", "10 ngày đêm từ 16 đến 26/11/1971.", "12 ngày đêm từ 17 đến 29/12/1972.", "12 ngày đêm từ 18 đến 30/12/1972."], c: 3 },
+            { id: 143, q: "Ý đồ của Mỹ khi tiến hành chiến tranh phá hoại miền Bắc Việt Nam là gì?", o: ["Phá hoại công cuộc xây dựng chủ nghĩa xã hội ở miền Bắc.", "Ngăn chặn sự chi viện của miền Bắc đối với miền Nam.", "Đè bẹp ý chí quyết tâm chống Mỹ, cứu nước của nhân dân ta.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 144, q: "Hoàn cảnh nước ta sau đại thắng mùa Xuân năm 1975 là gì?", o: ["Đất nước hoàn toàn độc lập, thống nhất, quá độ đi lên chủ nghĩa xã hội.", "Đất nước đối mặt với tình thế thù trong giặc ngoài, 'như ngàn cân treo sợi tóc'.", "Đất nước có hòa bình, độc lập; nhân dân hưởng tự do, hạnh phúc.", "Đất nước hội nhập toàn diện vào phe xã hội chủ nghĩa, đổi mới và phát triển."], c: 0 },
+            { id: 145, q: "Chủ trương hoàn thành thống nhất về mặt nhà nước, đưa cả nước tiến lên chủ nghĩa xã hội được đưa ra tại Hội nghị Đại hội nào của Đảng?", o: ["Hội nghị Trung ương lần thứ 24 khóa III (8/1975).", "Đại hội IV của Đảng (1976).", "Đại hội V của Đảng (1982).", "Đại hội VI của Đảng (1986)."], c: 0 },
+            { id: 146, q: "Chủ trương, nhận định nào là hạn chế của Đảng tại Đại hội IV (1976)?", o: ["Hoàn thành về cơ bản quá trình đưa nền kinh tế nước ta từ sản xuất nhỏ lên sản xuất lớn xã hội chủ nghĩa trong khoảng 20 năm.", "Quá độ lên chủ nghĩa xã hội ở nước ta là thời kỳ khó khăn, phức tạp, lâu dài, phải trải qua nhiều chặng đường.", "Chủ nghĩa xã hội sẽ không sụp đổ ở Liên Xô và Đông Âu.", "Chiến tranh Việt Nam - Trung Quốc sẽ khó nổ ra trong 10 năm tới."], c: 0 },
+            { id: 147, q: "Đại hội Đảng lần thứ mấy của Đảng quyết định đổi tên Đảng Lao động Việt Nam thành Đảng Cộng sản Việt Nam?", o: ["Đại hội VII của Đảng (1991).", "Đại hội IV của Đảng (1976).", "Đại hội V của Đảng (1960).", "Đại hội VI của Đảng (1986)."], c: 1 },
+            { id: 148, q: "Trung Quốc phát động cuộc tiến công quy mô lớn xâm phạm lãnh thổ Việt Nam trên toàn tuyến biên giới phía Bắc vào thời gian nào dưới đây?", o: ["Ngày 17/2/1979.", "Ngày 18/2/1978.", "Ngày 19/2/1978.", "Ngày 5/3/1979."], c: 0 },
+            { id: 149, q: "Chủ trương nào được coi là 'bước đột phá thứ ba' trong đổi mới tư duy kinh tế của Đảng thời kỳ trước đổi mới?", o: ["Trong bố trí cơ cấu kinh tế, cơ cấu đầu tư, phải lấy nông nghiệp làm mặt trận hàng đầu; ra sức phát triển công nghiệp nhẹ; công nghiệp nặng được phát triển có chọn lọc.", "Trong cải tạo xã hội chủ nghĩa, xác định cơ cấu kinh tế nhiều thành phần là một đặc trưng của thời kỳ quá độ lên chủ nghĩa xã hội ở nước ta.", "Trong cơ chế quản lý kinh tế, lấy kế hoạch làm trung tâm, nhưng đồng thời phải sử dụng đúng quan hệ hàng hoá - tiền tệ, dứt khoát xoá bỏ cơ chế tập trung quan liêu, bao cấp; chính sách giá phải vận dụng quy luật giá trị, tiến tới thực hiện cơ chế một giá.", "Cả ba phương án kia đều đúng."], c: 2 },
+            { id: 150, q: "Nghị quyết Đại hội VI của Đảng (1986) đã đánh giá những sai lầm, khuyết điểm trong sự lãnh đạo, quản lý của Đảng và Nhà nước khi thực hiện Nghị quyết Đại hội V của Đảng (1982) là ở mức độ nào và trên những mặt nào?", o: ["Sai lầm nghiêm trọng về chủ trương, chính sách lớn, về chỉ đạo chiến lược và về tổ chức thực hiện.", "Sai lầm đặc biệt nghiêm trọng về chủ trương, chính sách lớn, về chỉ đạo chiến lược và về tổ chức thực hiện.", "Sai lầm nghiêm trọng về tổ chức thực hiện.", "Sai lầm rất nghiêm trọng về chủ trương, chính sách lớn, về chỉ đạo chiến lược."], c: 0 },
+            { id: 151, q: "Đại hội VI của Đảng (1986) đánh dấu bước ngoặt về đổi mới tư duy của Đảng, trước hết là tư duy về lĩnh vực gì?", o: ["Kinh tế.", "Chính trị.", "Văn hóa.", "Đối ngoại."], c: 0 },
+            { id: 152, q: "Ba chương trình kinh tế lớn được Đảng xác định là cốt lõi của nhiệm vụ kinh tế, xã hội trong 5 năm 1986-1990, cũng là sự cụ thể hóa nội dung công nghiệp hóa trong chặng đường đầu của thời kỳ quá độ, đó là:", o: ["Lương thực - thực phẩm, Hàng tiêu dùng, Hàng xuất khẩu.", "Giao thông vận tải, Chuyển đổi số quốc gia, Khởi nghiệp đổi mới sáng tạo.", "Du lịch, Dịch vụ, Xuất khẩu.", "Kích cầu, Tái cơ cấu nền kinh tế, Chính phủ điện tử."], c: 0 },
+            { id: 153, q: "Hội nghị Trung ương lần thứ 6 (8/1979) được coi là “bước đột phá đầu tiên” về tìm tòi đường lối đổi mới toàn diện của Đảng Cộng sản Việt Nam đã có tư tưởng nổi bật gì?", o: ["“Làm cho sản xuất thoát khỏi trì trệ”.", "“Làm cho sản xuất phát triển”.", "“Làm cho sản xuất thoát khỏi khó khăn”.", "“Làm cho sản xuất bung ra”."], c: 3 },
+            { id: 154, q: "Chủ trương cho xã viên hợp tác xã được hưởng và tự do mua bán phần sản phẩm thu hoạch vượt mức khoán là ở văn kiện nào của Đảng?", o: ["Chỉ thị số 100-CT/TW, ngày 13/1/1981 của Ban Bí thư Trung ương Đảng khóa V.", "Đại hội VI của Đảng (1986).", "Nghị quyết số 10-NQ/TW, ngày 5/4/1988 của Bộ Chính trị khóa VI.", "Kết luận số 78-KL/TW, ngày 10/6/2020 của Ban Bí thư Trung ương Đảng khóa XII."], c: 0 },
+            { id: 155, q: "Đại hội nào của Đảng lần đầu tiên đề ra hai nhiệm vụ chiến lược của cách mạng Việt Nam là xây dựng thành công chủ nghĩa xã hội và bảo vệ vững chắc Tổ quốc Việt Nam xã hội chủ nghĩa?", o: ["Đại hội V của Đảng (1982).", "Đại hội VI của Đảng (1986).", "Đại hội VII của Đảng (1991).", "Đại hội X của Đảng (2006)."], c: 0 },
+            { id: 156, q: "Trong thực tế triển khai thực hiện Nghị quyết Đại hội V (1982), Đảng ta đã có hạn chế là quá tập trung, chú trọng đầu tư vào lĩnh vực (ngành) nào?", o: ["Công nghiệp nặng.", "Nông nghiệp.", "Công nghiệp nhẹ.", "Hàng tiêu dùng, thủ công nghiệp."], c: 0 },
+            { id: 157, q: "Sai lầm trong quá trình tổ chức thực hiện Nghị quyết Trung ương lần thứ 8 khóa V của Đảng (6/1985) là gì?", o: ["Vội vàng đổi tiền và tổng điều chỉnh giá, lương trong tình hình chưa chuẩn bị đủ mọi mặt.", "Vội vàng mở cửa, thu hút đầu tư nước ngoài trong khi chưa chuẩn bị đầy đủ cơ sở pháp lý.", "Vội vàng chuyển sang nền kinh tế thị trường trong khi thể chế chính trị còn chưa sẵn sàng đổi mới.", "Cả ba phương án kia đều đúng."], c: 0 },
+            { id: 158, q: "Cương lĩnh xây dựng đất nước trong thời kỳ quá độ lên chủ nghĩa xã hội (1991) nêu rõ xã hội xã hội chủ nghĩa mà nhân dân ta xây dựng là một xã hội có mấy đặc trưng cơ bản?", o: ["3 đặc trưng.", "4 đặc trưng.", "5 đặc trưng.", "6 đặc trưng."], c: 3 },
+            { id: 159, q: "Nghị quyết 10 của Bộ Chính trị (4/1988) đã đưa ra chủ trương nào sau đây?", o: ["Phát huy quyền chủ động sản xuất kinh doanh và quyền tự chủ về tài chính của các xí nghiệp quốc doanh.", "Khoán sản phẩm đến nhóm và người lao động trong các hợp tác xã nông nghiệp.", "Mở rộng hình thức trả lương khoán, lương sản phẩm.", "Khoán sản phẩm cuối cùng đến nhóm hộ và hộ xã viên."], c: 3 },
+            { id: 160, q: "Nghị quyết Trung ương lần thứ 2 (khóa VIII) của Đảng đánh giá giáo dục – đào tạo với khoa học - công nghệ có vai trò gì?", o: ["Là nhiệm vụ quan trọng nhất.", "Là nhiệm vụ hàng đầu.", "Là nhiệm vụ chiến lược.", "Là quốc sách hàng đầu."], c: 3 },
+            { id: 161, q: "Văn kiện nào của Đảng đã tạo bước ngoặt lớn và hành lang chính trị, pháp lý quan trọng cho đảng viên làm kinh tế tư nhân?", o: ["Quy định số 15-QĐ/TW của Ban Chấp hành Trung ương Đảng khóa X (tháng 8/2006).", "Kết luận số 29-KL/TW của Bộ Chính trị khóa XII (tháng 1/2018).", "Quy định số 47-QĐ/TW của Ban Chấp hành Trung ương khóa XI (11/2011).", "Chỉ thị số 33-CT/TW của Ban Bí thư Trung ương Đảng khóa XII (tháng 3/2019)."], c: 0 },
+            { id: 162, q: "Đại hội lần thứ mấy của Đảng đã lần đầu tiên khẳng định một bài học trong quá trình đổi mới đất nước là 'phải đặt lợi ích quốc gia - dân tộc lên trên hết'?", o: ["Đại hội XII của Đảng (2016).", "Đại hội XI của Đảng (2011).", "Đại hội X của Đảng (2006).", "Đại hội XIII của Đảng (2021)."], c: 3 },
+            { id: 163, q: "Trong quá trình thực hiện công nghiệp hóa, hiện đại hóa thời kỳ đổi mới, Đảng Cộng sản Việt Nam xác định yếu tố chủ yếu nào để tăng trưởng kinh tế?", o: ["Vốn, tài nguyên thiên nhiên, khoa học và công nghệ, con người, cơ cấu kinh tế.", "Vốn, khoa học và công nghệ, con người, cơ cấu kinh tế, thể chế chính trị và quản lý nhà nước.", "Con người, cơ cấu kinh tế, thể chế chính trị và quản lý nhà nước.", "Vốn, khoa học và công nghệ, con người, cơ cấu kinh tế, thể chế chính trị."], c: 1 },
+            { id: 164, q: "Chủ trương xây dựng đối tác trong quan hệ quốc tế thời kỳ đổi mới: “Việt Nam sẵn sàng là bạn, là đối tác tin cậy của các nước trong cộng đồng quốc tế, phấn đấu vì hòa bình, độc lập và phát triển” được đề ra tại Đại hội nào của Đảng Cộng sản Việt Nam?", o: ["Đại hội VI của Đảng (1986).", "Đại hội VII của Đảng (1991).", "Đại hội VIII của Đảng (1996).", "Đại hội IX của Đảng (2001)."], c: 3 },
+            { id: 165, q: "Lần đầu tiên Đảng ta sử dụng khái niệm “hệ thống chính trị” thay cho khái niệm “chuyên chính vô sản” là ở đâu?", o: ["Hội nghị Trung ương lần thứ 6 khóa VI (3/1989).", "Đại hội VI của Đảng (1986).", "Đại hội VII của Đảng (1991).", "Hội nghị Trung ương lần thứ 6 (lần 2) khóa VIII (2/1999)."], c: 0 },
+            { id: 166, q: "Khái niệm 'Kinh tế thị trường định hướng xã hội chủ nghĩa' được Đảng ta sử dụng lần đầu khi nào?", o: ["Đại hội IX của Đảng (2001).", "Đại hội X của Đảng (2006).", "Đại hội XI của Đảng (2011).", "Đại hội VII của Đảng (1991)."], c: 0 },
+            { id: 167, q: "Quan điểm: “Người Việt Nam ở nước ngoài là một bộ phận không tách rời của cộng đồng người Việt Nam”, được khẳng định lần đầu trong văn kiện nào của Đảng, Nhà nước ta?", o: ["Nghị quyết số 08-NQ/TW của Bộ Chính trị khóa VII (tháng 11/1993).", "Nghị định số 74-CP của Thủ tướng Chính phủ (tháng 7/1994).", "Nghị quyết số 36-NQ/TW của Bộ Chính trị (tháng 3/2004).", "Chỉ thị 45-CT/TW của Bộ Chính trị khóa XI (tháng 5/2015)."], c: 2 },
+            { id: 168, q: "Thời kỳ đổi mới, Đảng Cộng sản Việt Nam xác định yếu tố nào là nền tảng và động lực của công nghiệp hóa, hiện đại hóa?", o: ["Khoa học và công nghệ.", "Con người.", "Cơ cấu kinh tế.", "Sự quản lý của nhà nước."], c: 0 },
+            { id: 169, q: "Đảng Cộng sản Việt Nam xác định lực lượng tiến hành công nghiệp hóa trong thời kỳ đổi mới gồm những thành tố nào dưới đây?", o: ["Nhà nước và các doanh nghiệp Nhà nước.", "Toàn dân và các thành phần kinh tế.", "Nhà đầu tư nước ngoài.", "Hộ gia đình."], c: 1 },
+            { id: 170, q: "Thời kỳ đổi mới, quản lý nhà nước về kinh tế ở Việt Nam được Đảng Cộng sản Việt Nam chủ trương thực hiện như thế nào?", o: ["Can thiệp trực tiếp vào hoạt động sản xuất, kinh doanh bằng mệnh lệnh hành chính.", "Quản lý bằng pháp luật, chính sách, quy hoạch, kế hoạch phát triển kinh tế - xã hội và các công cụ điều tiết vĩ mô khác.", "Không quản lý, để thị trường tự điều tiết.", "Quản lý theo chế độ “cấp phát – giao nộp”."], c: 1 },
+            { id: 171, q: "Chủ trương “Đẩy mạnh công nghiệp hóa xã hội chủ nghĩa là nhiệm vụ trung tâm của cả thời kỳ quá độ lên chủ nghĩa xã hội” được Đảng ta xác định tại Đại hội nào?", o: ["Đại hội III của Đảng (1960).", "Đại hội IV của Đảng (1976).", "Đại hội V của Đảng (1982).", "Đại hội VI của Đảng (1986)."], c: 1 },
+            { id: 172, q: "Chủ trương “thực hiện nhất quán chính sách phát triển nhiều thành phần kinh tế. Đổi mới cơ chế quản lý, xóa bỏ cơ chế tập trung quan liêu, hành chính, bao cấp chuyển sang hạch toán, kinh doanh, kết hợp kế hoạch với thị trường” được Đảng ta xác định tại Đại hội nào?", o: ["Đại hội IV của Đảng (1976).", "Đại hội V của Đảng (1982).", "Đại hội VI của Đảng (1986).", "Đại hội VII của Đảng (1991)."], c: 2 },
+            { id: 173, q: "Đến năm 2018, Việt Nam đã thiết lập quan hệ “đối tác chiến lược” với bao nhiêu nước?", o: ["16 nước.", "17 nước.", "18 nước.", "19 nước."], c: 1 },
+            { id: 174, q: "Dưới chế độ cai trị của thực dân Pháp vào đầu thế kỷ XX, nhân dân Việt Nam có yêu cầu bức thiết nhất về điều gì?", o: ["Độc lập dân tộc.", "Ruộng đất.", "Quyền làm việc ngày 8 tiếng.", "Tự do ngôn luận."], c: 0 },
+            { id: 175, q: "Chỉ thị Kháng chiến kiến quốc được Ban Chấp hành Trung ương Đảng đưa ra vào thời gian nào?", o: ["Ngày 25/11/1945.", "Ngày 19/12/1946.", "Ngày 6/3/1946.", "Ngày 22/12/1945."], c: 0 },
+            { id: 176, q: "Tính chất của cuộc kháng chiến chống Pháp giai đoạn 1945 - 1954 là gì?", o: ["Dân tộc giải phóng và dân chủ mới.", "Cách mạng tư sản dân quyền.", "Cách mạng xã hội chủ nghĩa.", "Thổ địa cách mạng."], c: 0 },
+            { id: 177, q: "Đại hội II của Đảng Cộng Sản Đông Dương đã đưa ra quyết định gì?", o: ["Đảng ra hoạt động công khai, lấy tên là Đảng Lao động Việt Nam.", "Đảng ra hoạt động công khai, lấy tên là Đảng Cộng sản Việt Nam.", "Đảng ra hoạt động công khai, lấy tên là Đảng Cộng sản Đông Dương.", "Đảng tiếp tục hoạt động bí mật chờ thời cơ để ra hoạt động công khai."], c: 0 },
+            { id: 178, q: "Sau ngày Hiệp định Genève năm 1954 được ký kết, cách mạng Việt Nam có yếu tố thuận lợi là:", o: ["Miền Bắc được hoàn toàn giải phóng, làm căn cứ địa hậu phương cho cả nước.", "Hệ thống xã hội chủ nghĩa tiếp tục phát triển lớn mạnh.", "Thế và lực của cách mạng Việt Nam đã lớn mạnh hơn.", "Cả ba phương án kia đều đúng."], c: 3 },
+            { id: 179, q: "Một đặc trưng cơ bản về chủ nghĩa xã hội được xác định tại Đại hội IV của Đảng (1976) là gì?", o: ["Chuyên chính vô sản, phát huy quyền làm chủ tập thể của nhân dân lao động là công cụ để xây dựng chủ nghĩa xã hội.", "Nhà nước ta là Nhà nước của dân, do dân, vì dân.", "Phát triển kinh tế nhiều thành phần, trong đó kinh tế Nhà nước giữ vai trò chủ đạo.", "Đảng Cộng sản Việt Nam là lực lượng lãnh đạo Nhà nước và xã hội"], c: 0 },
+            { id: 180, q: "Chủ trương nào được coi là 'bước đột phá thứ hai' trong quá trình tìm tòi, đổi mới tư duy kinh tế của Đảng thời kỳ trước đổi mới?", o: ["Mở cửa, hội nhập kinh tế quốc tế.", "Thực hiện nền kinh tế thị trường định hướng xã hội chủ nghĩa.", "Bỏ chế độ kế hoạch hóa, tập trung, quan liêu, bao cấp.", "Xóa quan liêu bao cấp trong giá và lương."], c: 3 },
+            { id: 181, q: "Từ ngày 25 đến ngày 30 tháng 8 năm 1986, Bộ Chính trị khóa V đã họp và đưa ra những kết luận được xem là định hướng cho việc soạn thảo Báo cáo Chính trị trình Đại hội VI của Đảng (12/1986). Vậy, Kết luận này thuộc về lĩnh vực gì?", o: ["Chính trị.", "Đối ngoại.", "Kinh tế.", "Văn hóa."], c: 2 },
+            { id: 182, q: "Nổi bật trong đường lối đổi mới về kinh tế do Đại hội VI của Đảng (1986) đề ra là gì?", o: ["Phát triển nhiều thành phần kinh tế. Xóa bỏ cơ chế tập trung quan liêu, hành chính, bao cấp chuyển sang hạch toán, kinh doanh, kết hợp kế hoạch với thị trường.", "Phát triển nhiều thành phần kinh tế, trong đó kinh tế Nhà nước giữ vai trò chủ đạo.", "Phát triển nhiều thành phần kinh tế. Chuyển sang nền kinh tế thị trường định hướng xã hội chủ nghĩa.", "Xóa bỏ cơ chế tập trung quan liêu, hành chính, bao cấp chuyển sang nền kinh tế xã hội chủ nghĩa."], c: 0 },
+            { id: 183, q: "Lần đầu tiên Đảng ta đề cập đến chủ trương 'đa dạng hoá, đa phương hoá quan hệ quốc tế' là ở đâu?", o: ["Nghị quyết số 22-NQ/TW của Bộ Chính trị khóa XI (4/2013).", "Đại hội VII của Đảng (1991).", "Đại hội VI của Đảng (1986).", "Nghị quyết số 13-NQ/TW của Bộ Chính trị khóa VI (tháng 5/1988)."], c: 1 },
+            { id: 184, q: "Đại hội VII (1991) và Đại hội VIII (1996) của Đảng Cộng sản Việt Nam khẳng định lĩnh vực nào có vai trò then chốt, động lực, là quốc sách hàng đầu trong sự nghiệp xây dựng chủ nghĩa xã hội?", o: ["Giáo dục - đào tạo.", "Giáo dục - đào tạo, khoa học - công nghệ.", "Khoa học - công nghệ.", "An ninh, chính trị."], c: 1 },
+            { id: 185, q: "Chọn đáp án đúng nhất: Từ cuối thập niên 70 đến đầu thập niên 80 của thế kỷ XX, quan hệ Việt Nam - Trung Quốc diễn ra như thế nào?", o: ["Quan hệ Việt Nam - Trung Quốc trở nên căng thẳng và bị 'đóng băng' do chiến tranh biên giới Việt - Trung.", "Quan hệ Việt Nam - Trung Quốc trở nên căng thẳng do Trung Quốc đưa giàn khoan HD-981 vào vùng biển chủ quyền của Việt Nam.", "Quan hệ Việt Nam - Trung Quốc đôi lúc căng thẳng do Trung Quốc gây ra những thiệt hại nặng nề trên tuyến biên giới phía Bắc Việt Nam.", "Quan hệ Việt Nam - Trung Quốc căng thẳng do Trung Quốc huy động một lực lượng lớn tấn công và có những hành động chống phá trên vùng quần đảo Hoàng Sa của Việt Nam."], c: 0 },
+            { id: 186, q: "Hội nghị Trung ương lần thứ 5 (khóa XII), tháng 5/2017 đã ban hành một nghị quyết riêng về phát triển kinh tế tư nhân, trong đó nhấn mạnh mục tiêu phát triển của kinh tế tư nhân là gì?", o: ["Kinh tế tư nhân trở thành một động lực quan trọng của chiến lược xây dựng nền văn hóa xã hội chủ nghĩa.", "Kinh tế tư nhân là nòng cốt để phát triển kinh tế độc lập tự chủ.", "Kinh tế tư nhân là trụ cột quan trọng của cuộc đổi mới 2.0.", "Kinh tế tư nhân trở thành một động lực quan trọng để giải phóng sức sản xuất."], c: 3 },
+            { id: 187, q: "Chọn đáp án đúng nhất: Tổng kết một số kinh nghiệm của Đảng Cộng sản Việt Nam trong lãnh đạo công cuộc đổi mới, Đảng xác định: Sức mạnh của cả hệ thống chính trị dưới sự lãnh đạo của Đảng được bắt nguồn từ:", o: ["Bắt nguồn từ sức mạnh của nhân dân và vai trò của lãnh tụ.", "Bắt nguồn và được nhân lên từ sức mạnh của nhân dân cùng sự hợp tác quốc tế.", "Bắt nguồn và được nhân lên từ sức mạnh của nhân dân.", "Bắt nguồn và được nhân lên từ việc hoạch định chủ trương, đường lối đúng đắn, sáng tạo, khoa học của Đảng."], c: 2 },
+            { id: 188, q: "Khái niệm “Nhà nước pháp quyền xã hội chủ nghĩa” được Đảng nêu ra lần đầu là ở đâu?", o: ["Hội nghị Trung ương 3 khoá VIII (tháng 6/1997).", "Hội nghị Trung ương 8 khóa VII (tháng 1/1995).", "Hội nghị Trung ương 2 khoá VII (tháng 11/1991).", "Đại hội IX của Đảng (2001)."], c: 1 },
+            { id: 189, q: "Điểm nổi bật nhất trong chủ trương của Đảng về kinh tế ở Việt Nam thời kỳ trước đổi mới là gì?", o: ["Kế hoạch hóa, tập trung, bao cấp.", "Kinh tế hàng hóa, nhiều thành phần.", "Kinh tế thị trường định hướng XHCN.", "Tự cung, tự cấp."], c: 0 },
+            { id: 190, q: "Đảng Cộng sản Việt Nam xác định công nghiệp hoá, hiện đại hoá đất nước phải bảo đảm nguyên tắc nào?", o: ["Xây dựng nền kinh tế khép kín và hướng nội.", "Xây dựng nền kinh tế độc lập, tự chủ.", "Xây dựng nền kinh tế phải dựa vào sự giúp đỡ của các nước tư bản.", "Xây dựng nền kinh tế mở nhưng chỉ giao lưu hợp tác với các nước XHCN"], c: 1 }
+        ];
+
+        let activeQuestions = [];
+        let currentIdx = 0;
+        let studentAnswers = {}; 
+        let durationSeconds = 45 * 60;
+        let timerTicker = null;
+
+        function initiateQuiz() {
+            const name = document.getElementById('student-name').value.trim();
+            if (!name) {
+                alert("Bro quên nhập tên học sinh kìa, nhập vào để lưu kết quả nhé!");
+                return;
+            }
+            
+            const mode = document.getElementById('quiz-mode').value;
+            document.getElementById('user-display-name').innerText = name;
+
+            // Xử lý tạo và sao chép sâu mảng dữ liệu gốc độc lập hoàn toàn
+            let pool = [];
+            rawQuestionBank.forEach(item => {
+                pool.push({
+                    id: item.id,
+                    q: item.q,
+                    options: [...item.o], // Giữ mảng o cố định theo cấu trúc đúng
+                    c: item.c
+                });
+            });
+
+            if (mode === 'random') {
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+                activeQuestions = pool.slice(0, 30); 
+            } else {
+                if (mode === 'set1') activeQuestions = pool.slice(0, 30);
+                else if (mode === 'set2') activeQuestions = pool.slice(30, 60);
+                else if (mode === 'set3') activeQuestions = pool.slice(60, 90);
+                else if (mode === 'set4') activeQuestions = pool.slice(90, 120);
+                else if (mode === 'set5') activeQuestions = pool.slice(120, 150);
+                else activeQuestions = pool.slice(150);
+            }
+
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            document.getElementById('header-timer').classList.remove('hidden');
+
+            currentIdx = 0;
+            studentAnswers = {};
+            buildQuestionGrid();
+            renderActiveQuestion();
+            kickoffTimer();
+        }
+
+        function buildQuestionGrid() {
+            const gridBox = document.getElementById('question-grid');
+            gridBox.innerHTML = '';
+            activeQuestions.forEach((_, index) => {
+                const btn = document.createElement('button');
+                btn.id = `grid-node-${index}`;
+                btn.innerText = index + 1;
+                btn.className = "py-2 text-sm font-bold rounded-lg border text-center transition-all cursor-pointer bg-white border-slate-200 text-slate-600 hover:border-slate-400";
+                btn.onclick = () => {
+                    currentIdx = index;
+                    renderActiveQuestion();
+                };
+                gridBox.appendChild(btn);
+            });
+        }
+
+        function renderActiveQuestion() {
+            if (activeQuestions.length === 0) return;
+            const item = activeQuestions[currentIdx];
+
+            document.getElementById('quiz-progress-badge').innerText = `Câu hỏi ${currentIdx + 1}/${activeQuestions.length} (Gốc: Câu ${item.id})`;
+            document.getElementById('question-title').innerText = item.q;
+            document.getElementById('btn-prev').disabled = currentIdx === 0;
+            document.getElementById('btn-next').innerText = (currentIdx === activeQuestions.length - 1) ? "Xem lại bài ✨" : "Câu Tiếp Theo →";
+
+            const optionsBox = document.getElementById('options-box');
+            optionsBox.innerHTML = '';
+            
+            const abcd = ["A", "B", "C", "D"];
+            
+            // XỬ LÝ RENDERING TUYỆT ĐỐI CHUẨN XÁC KHÔNG DÙNG CỘNG CHUỖI CLASS
+            item.options.forEach((opt, idx) => {
+                const isSelected = studentAnswers[currentIdx] === idx;
+                const optBtn = document.createElement('button');
+                
+                // Gán CSS cứng qua Class tĩnh kết hợp style để không bị Tailwind nuốt
+                optBtn.className = "option-btn text-slate-700";
+                if (isSelected) {
+                    optBtn.style.backgroundColor = "#fee2e2"; // bg-red-100
+                    optBtn.style.borderColor = "#dc2626";     // border-red-600
+                    optBtn.style.color = "#7f1d1d";           // text-red-900
+                } else {
+                    optBtn.style.backgroundColor = "#ffffff"; // bg-white
+                    optBtn.style.borderColor = "#e2e8f0";     // border-slate-200
+                }
+                
+                optBtn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                        isSelected ? 'bg-red-600 text-white' : 'bg-slate-100 text-slate-500'
+                    }">${abcd[idx]}</span>
+                    <span class="text-sm sm:text-base">${opt}</span>
+                `;
+                
+                optBtn.onclick = () => selectChoice(idx);
+                optionsBox.appendChild(optBtn);
+            });
+
+            activeQuestions.forEach((_, index) => {
+                const node = document.getElementById(`grid-node-${index}`);
+                if (!node) return;
+                
+                if (index === currentIdx) {
+                    node.style.borderWidth = "2px";
+                    node.style.borderColor = "#dc2626";
+                    node.style.color = "#dc2626";
+                } else {
+                    node.style.borderWidth = "1px";
+                    node.style.borderColor = "#e2e8f0";
+                }
+                
+                if (studentAnswers[index] !== undefined) {
+                    node.style.backgroundColor = "#dc2626";
+                    node.style.color = "#ffffff";
+                } else {
+                    if (index !== currentIdx) {
+                        node.style.backgroundColor = "#ffffff";
+                        node.style.color = "#475569";
+                    }
+                }
+            });
+        }
+
+        function selectChoice(idx) {
+            studentAnswers[currentIdx] = idx;
+            renderActiveQuestion();
+        }
+
+        function navigateQuestion(step) {
+            currentIdx += step;
+            if (currentIdx < 0) currentIdx = 0;
+            if (currentIdx >= activeQuestions.length) currentIdx = activeQuestions.length - 1;
+            renderActiveQuestion();
+        }
+
+        function kickoffTimer() {
+            clearInterval(timerTicker);
+            timerTicker = setInterval(() => {
+                durationSeconds--;
+                if (durationSeconds <= 0) {
+                    clearInterval(timerTicker);
+                    alert("Đã hết thời gian làm bài quy định (45 phút)! Hệ thống tự động thu bài và chấm điểm.");
+                    evaluateAndDisplayGrade();
+                } else {
+                    const mins = Math.floor(durationSeconds / 60).toString().padStart(2, '0');
+                    const secs = (durationSeconds % 60).toString().padStart(2, '0');
+                    document.getElementById('global-timer').innerText = `${mins}:${secs}`;
+                }
+            }, 1000);
+        }
+
+        function submitExamPrompt() {
+            const currentDone = Object.keys(studentAnswers).length;
+            const total = activeQuestions.length;
+            
+            if (currentDone < total) {
+                if(!confirm(`Bro mới làm được ${currentDone}/${total} câu thôi đó. Vẫn muốn nộp bài chứ?`)) {
+                    return;
+                }
+            } else {
+                if(!confirm("Bro chắc chắn đã kiểm tra kỹ và muốn nộp bài chấm điểm chứ?")) {
+                    return;
+                }
+            }
+            clearInterval(timerTicker);
+            evaluateAndDisplayGrade();
+        }
+
+        function evaluateAndDisplayGrade() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('header-timer').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            let rightCount = 0;
+            activeQuestions.forEach((item, index) => {
+                if (studentAnswers[index] === item.c) {
+                    rightCount++;
+                }
+            });
+
+            const finalScoreTen = ((rightCount / activeQuestions.length) * 10).toFixed(2);
+            
+            document.getElementById('res-student-name').innerText = document.getElementById('student-name').value;
+            document.getElementById('res-correct-count').innerText = `${rightCount}/${activeQuestions.length}`;
+            document.getElementById('res-score-ten').innerText = finalScoreTen;
+
+            const reviewContainer = document.getElementById('review-list-box');
+            reviewContainer.innerHTML = '';
+            const abcd = ["A", "B", "C", "D"];
+
+            activeQuestions.forEach((item, index) => {
+                const userAns = studentAnswers[index];
+                const isRight = userAns === item.c;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = `p-4 sm:p-5 rounded-xl border-2 ${
+                    isRight ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'
+                }`;
+
+                let explanationText = "";
+                if (!isRight) {
+                    explanationText = `<p class="text-xs text-rose-700 mt-2 font-medium">➡️ Đáp án chính xác là <strong>${abcd[item.c]}</strong>: ${item.options[item.c]}</p>`;
+                }
+
+                wrapper.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="mt-0.5 text-xs font-bold px-2 py-0.5 rounded ${isRight ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                            ${isRight ? 'Đúng' : 'Sai'}
+                        </span>
+                        <div class="space-y-1 flex-1">
+                            <h4 class="font-bold text-slate-800 text-sm sm:text-base">Câu ${index + 1} (Gốc câu ${item.id}): ${item.q}</h4>
+                            <p class="text-xs text-slate-500">Bạn đã chọn: <span class="font-semibold ${isRight ? 'text-emerald-700' : 'text-rose-700'}">${userAns === undefined ? 'Bỏ trống (Không trả lời)' : abcd[userAns] + '. ' + item.options[userAns]}</span></p>
+                            ${explanationText}
+                        </div>
+                    </div>
+                `;
+                reviewContainer.appendChild(wrapper);
+            });
+        }
+
+        function reloadApp() {
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-welcome').classList.remove('hidden');
+            document.getElementById('student-name').value = '';
+        }
+    </script>
+</body>
+</html>
